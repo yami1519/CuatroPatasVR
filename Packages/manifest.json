@@ -49,6 +49,7 @@
     "com.unity.modules.wind": "1.0.0",
     "com.unity.modules.xr": "1.0.0",
     "com.unity.xr.openxr": "1.16.1",
-    "com.unity.xr.management": "4.5.3"
+    "com.unity.xr.management": "4.5.3",
+    "com.unity.pipeline": "1.0.1"
   }
 }
