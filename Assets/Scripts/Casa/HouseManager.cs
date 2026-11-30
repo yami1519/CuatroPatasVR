@@ -181,6 +181,9 @@ public class HouseManager : MonoBehaviour
                 if (HouseFX.Instance) HouseFX.Instance.SleepWithFade(Sleep);
                 else Sleep();
                 break;
+            case InteractionType.Estatua:
+                it.GetComponent<EstatuaDeGato>()?.CambiarForma();
+                break;    
 
             case InteractionType.Puerta:
                 if (it.TryGetComponent(out DoorToggle doorToggle))

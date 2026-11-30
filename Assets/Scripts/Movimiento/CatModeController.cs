@@ -28,6 +28,10 @@ namespace CuatroPatasVR.Comun
         [SerializeField] private float maxPitch = 75f;
         [SerializeField] private float gravity = -20f;
 
+        [Header("Salto")]
+        [Tooltip("Altura del salto del gato (tecla ESPACIO)")]
+        [SerializeField] private float jumpHeight = 0.9f;
+
         [Header("Paseo Automático")]
         [SerializeField] private float roamSpeed = 1.4f;
         [SerializeField] private float roamTurnSpeed = 90f;
@@ -44,6 +48,10 @@ namespace CuatroPatasVR.Comun
         private float roamTimer;
         private Vector3 roamDir;
         private bool wasPlayerActive;
+
+        // Si la estatua lo asigna, el gato aparece ahí al transformarse (en vez de ir al spawn)
+        public static Vector3? overrideSpawnPosition;
+        public static float? overrideSpawnYaw;
 
         private bool IsThisCatPlayer
         {
@@ -137,12 +145,17 @@ namespace CuatroPatasVR.Comun
                     navAgent.enabled = false;
                 }
 
-                if (forceTeleport && playerSpawnPoint != null)
+                if (forceTeleport && (overrideSpawnPosition.HasValue || playerSpawnPoint != null))
                 {
+                    Vector3 spawnPos = overrideSpawnPosition ?? playerSpawnPoint.position;
+                    float spawnYaw = overrideSpawnYaw ?? (playerSpawnPoint != null ? playerSpawnPoint.eulerAngles.y : 0f);
+                    overrideSpawnPosition = null;
+                    overrideSpawnYaw = null;
+
                     cc.enabled = false;
                     transform.SetPositionAndRotation(
-                        playerSpawnPoint.position,
-                        Quaternion.Euler(0f, playerSpawnPoint.eulerAngles.y, 0f)
+                        spawnPos,
+                        Quaternion.Euler(0f, spawnYaw, 0f)
                     );
                     cc.enabled = true;
                 }
@@ -240,6 +253,10 @@ namespace CuatroPatasVR.Comun
 
             Vector3 wishDir = (transform.right * x + transform.forward * z);
             if (wishDir.sqrMagnitude > 1f) wishDir.Normalize();
+
+            // Salto con ESPACIO
+            if (kb.spaceKey.wasPressedThisFrame && cc.isGrounded)
+                verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
 
             MoveWithGravity(wishDir * moveSpeed);
         }
