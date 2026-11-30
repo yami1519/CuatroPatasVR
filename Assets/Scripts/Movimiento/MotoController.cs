@@ -42,6 +42,14 @@ public sealed class MotoController : MonoBehaviour
     [SerializeField] private float maxTurnRate = 90f;
     [SerializeField] private float minTurnRate = 35f;
 
+    [Header("Conducción en primera persona (Opción B)")]
+    [SerializeField] private bool firstPersonRiding = true;
+    [SerializeField] private float rideCameraHeight = 0.85f;
+    [SerializeField] private float rideCameraForward = 0.1f;
+    [SerializeField] private float rideLookSensitivity = 0.12f;
+    [SerializeField] private float rideMinPitch = -60f;
+    [SerializeField] private float rideMaxPitch = 60f;
+
     private Rigidbody body;
     private Image crosshair;
     private bool riding;
@@ -55,6 +63,11 @@ public sealed class MotoController : MonoBehaviour
     private float throttleInput;
     private float brakeInput;
     private float steeringInput;
+    private bool riderVisualWasActive;
+    private Vector3 camLocalPosBeforeRide;
+    private Quaternion camLocalRotBeforeRide;
+    private float rideYaw;
+    private float ridePitch;
 
     public bool IsMounted => riding;
 
@@ -123,6 +136,21 @@ public sealed class MotoController : MonoBehaviour
         throttleInput = keyboard.wKey.isPressed ? 1f : 0f;
         brakeInput = keyboard.sKey.isPressed ? 1f : 0f;
         steeringInput = (keyboard.dKey.isPressed ? 1f : 0f) - (keyboard.aKey.isPressed ? 1f : 0f);
+
+        if (firstPersonRiding && firstPersonCamera != null)
+        {
+            var mouse = Mouse.current;
+            if (mouse != null)
+            {
+                Vector2 delta = mouse.delta.ReadValue();
+                rideYaw += delta.x * rideLookSensitivity;
+                ridePitch = Mathf.Clamp(ridePitch - delta.y * rideLookSensitivity, rideMinPitch, rideMaxPitch);
+            }
+
+            Transform camT = firstPersonCamera.transform;
+            camT.localPosition = new Vector3(0f, rideCameraHeight, rideCameraForward);
+            camT.localRotation = Quaternion.Euler(ridePitch, rideYaw, 0f);
+        }
     }
 
     private void FixedUpdate()
@@ -156,7 +184,7 @@ public sealed class MotoController : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (!riding || thirdPersonCamera == null)
+        if (!riding || firstPersonRiding || thirdPersonCamera == null)
             return;
 
         Transform cameraTransform = thirdPersonCamera.transform;
@@ -187,8 +215,23 @@ public sealed class MotoController : MonoBehaviour
         desktopWalkCamera.enabled = false;
         houseInteractor.enabled = false;
         playerCharacterController.enabled = false;
-        firstPersonCamera.enabled = false;
-        firstPersonAudioListener.enabled = false;
+
+        if (firstPersonRiding)
+        {
+            // OPCIÓN B: conducir en primera persona. La cámara del jugador sigue activa;
+            // bajamos la cámara a la altura de los ojos sobre el asiento y ocultamos el doble cuerpo.
+            camLocalPosBeforeRide = firstPersonCamera.transform.localPosition;
+            camLocalRotBeforeRide = firstPersonCamera.transform.localRotation;
+            rideYaw = 0f;
+            ridePitch = 0f;
+            riderVisualWasActive = riderVisual.activeSelf;
+            riderVisual.SetActive(false);
+        }
+        else
+        {
+            firstPersonCamera.enabled = false;
+            firstPersonAudioListener.enabled = false;
+        }
 
         if (crosshair != null)
             crosshair.gameObject.SetActive(false);
@@ -205,18 +248,27 @@ public sealed class MotoController : MonoBehaviour
         body.angularVelocity = Vector3.zero;
         enabled = true;
 
-        riderVisual.SetActive(true);
         drivingHud.SetActive(true);
-        thirdPersonCamera.gameObject.SetActive(true);
-        if (thirdPersonAudioListener != null)
-            thirdPersonAudioListener.enabled = true;
 
-        Vector3 lookTarget = transform.TransformPoint(cameraLookOffset);
-        thirdPersonCamera.transform.position = FindCameraPosition(lookTarget, transform.TransformPoint(cameraOffset));
-        thirdPersonCamera.transform.rotation = Quaternion.LookRotation(lookTarget - thirdPersonCamera.transform.position, Vector3.up);
+        if (!firstPersonRiding)
+        {
+            riderVisual.SetActive(true);
+            thirdPersonCamera.gameObject.SetActive(true);
+            if (thirdPersonAudioListener != null)
+                thirdPersonAudioListener.enabled = true;
 
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+            Vector3 lookTarget = transform.TransformPoint(cameraLookOffset);
+            thirdPersonCamera.transform.position = FindCameraPosition(lookTarget, transform.TransformPoint(cameraOffset));
+            thirdPersonCamera.transform.rotation = Quaternion.LookRotation(lookTarget - thirdPersonCamera.transform.position, Vector3.up);
+
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+        else
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
         if (HouseManager.Instance != null)
             HouseManager.Instance.SetPrompt("");
     }
@@ -231,18 +283,38 @@ public sealed class MotoController : MonoBehaviour
         body.linearVelocity = Vector3.zero;
         body.angularVelocity = Vector3.zero;
         drivingHud.SetActive(false);
-        riderVisual.SetActive(false);
         thirdPersonCamera.gameObject.SetActive(false);
+
+        if (firstPersonRiding)
+        {
+            riderVisual.SetActive(riderVisualWasActive);
+            if (firstPersonCamera != null)
+            {
+                firstPersonCamera.transform.localPosition = camLocalPosBeforeRide;
+                firstPersonCamera.transform.localRotation = camLocalRotBeforeRide;
+            }
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+        else
+        {
+            riderVisual.SetActive(false);
+        }
 
         Vector3 dismountPosition = transform.position + transform.right * dismountOffset.x;
         dismountPosition.y = playerRoot.position.y;
         playerRoot.SetPositionAndRotation(dismountPosition, Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
 
-        firstPersonAudioListener.enabled = firstPersonListenerWasEnabled;
-        firstPersonCamera.enabled = firstPersonCameraWasEnabled;
+        if (!firstPersonRiding)
+        {
+            firstPersonAudioListener.enabled = firstPersonListenerWasEnabled;
+            firstPersonCamera.enabled = firstPersonCameraWasEnabled;
+        }
         houseInteractor.enabled = interactorWasEnabled;
         desktopWalkCamera.enabled = desktopCameraWasEnabled;
         pcWalkController.enabled = pcWalkWasEnabled;
+        if (pcWalkWasEnabled)
+            pcWalkController.SyncYaw();
 
         if (crosshair != null)
             crosshair.gameObject.SetActive(crosshairWasActive);

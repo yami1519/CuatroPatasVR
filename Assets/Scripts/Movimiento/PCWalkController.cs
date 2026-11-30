@@ -27,15 +27,6 @@ namespace CuatroPatasVR.Comun
         private float pitch;
         private float verticalVelocity;
 
-        private bool IsCatPlayerActive
-        {
-            get
-            {
-                var gm = GameManager.Get();
-                return gm != null && gm.data != null && gm.data.role == PlayerRole.CatPlayer;
-            }
-        }
-
         private void Awake()
         {
             cc = GetComponent<CharacterController>();
@@ -65,6 +56,16 @@ namespace CuatroPatasVR.Comun
                 if (rawPitch > 180f) rawPitch -= 360f;
                 pitch = Mathf.Clamp(rawPitch, minPitch, maxPitch);
             }
+
+            // FIX: bloquear el cursor apenas entra a Play para moverse de inmediato
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
+
+        // La moto llama esto al desmontar para que la vista no "salte" a la rotación anterior.
+        public void SyncYaw()
+        {
+            yaw = transform.eulerAngles.y;
         }
 
         private void Update()
@@ -73,12 +74,7 @@ namespace CuatroPatasVR.Comun
             var mouse = Mouse.current;
             if (kb == null || mouse == null) return;
 
-            // Si estás jugando como gato, no muevas el cuerpo humano de prueba
-            if (IsCatPlayerActive)
-            {
-                ApplyGravityOnly();
-                return;
-            }
+            // FIX: eliminado el bloqueo por rol de gato. WASD siempre activo.
 
             if (kb.escapeKey.wasPressedThisFrame)
             {
