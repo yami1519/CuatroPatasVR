@@ -9,8 +9,25 @@ public class Interactable : MonoBehaviour
     public string label = "Interactuar";
     public float range = 2f;
 
+    [Header("Efecto al acariciar")]
+    public ParticleSystem corazonesParticle;
+
     public static readonly List<Interactable> All = new List<Interactable>();
 
     void OnEnable() => All.Add(this);
     void OnDisable() => All.Remove(this);
+
+    public void ActivarInteraccion()
+    {
+        if (type == InteractionType.Acariciar && corazonesParticle != null)
+        {
+            if (!corazonesParticle.gameObject.activeInHierarchy)
+            {
+                corazonesParticle.gameObject.SetActive(true);
+            }
+
+            corazonesParticle.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            corazonesParticle.Play();
+        }
+    }
 }
