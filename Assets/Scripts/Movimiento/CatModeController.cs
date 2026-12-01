@@ -11,6 +11,7 @@ namespace CuatroPatasVR.Comun
         [Tooltip("0 = Gato 1, 1 = Gato 2, 2 = Gato 3")]
         [SerializeField] private int catIndex = 0;
         [SerializeField] private Transform playerSpawnPoint;
+        [SerializeField] private Vector3 homeFallbackOffset;
 
         [Header("Paseo cuando NO eres este gato jugador")]
         [Tooltip("Si está marcado, camina solo cuando no controlas a este gato. Si está desmarcado, se queda quieto.")]
@@ -50,6 +51,7 @@ namespace CuatroPatasVR.Comun
         private bool wasPlayerActive;
         private bool hitByCar;
         private bool carried;
+        private float persistTimer;
 
         // Si la estatua lo asigna, el gato aparece ahí al transformarse (en vez de ir al spawn)
         public static Vector3? overrideSpawnPosition;
@@ -117,6 +119,13 @@ namespace CuatroPatasVR.Comun
         {
             if (carried)
                 return;
+
+            persistTimer -= Time.deltaTime;
+            if (persistTimer <= 0f)
+            {
+                persistTimer = 2f;
+                SavePosition();
+            }
 
             var hm = HouseManager.Instance;
             bool uiOpen = hm != null && hm.IsUIOpen;
@@ -189,6 +198,8 @@ namespace CuatroPatasVR.Comun
         {
             bool wasControllingBefore = wasPlayerActive;
             wasPlayerActive = IsThisCatPlayer;
+            if (wasControllingBefore)
+                SavePosition();
 
             if (wasPlayerActive)
             {
@@ -199,10 +210,20 @@ namespace CuatroPatasVR.Comun
                     navAgent.enabled = false;
                 }
 
-                if (forceTeleport && (overrideSpawnPosition.HasValue || playerSpawnPoint != null))
+                if (forceTeleport)
                 {
-                    Vector3 spawnPos = overrideSpawnPosition ?? playerSpawnPoint.position;
-                    float spawnYaw = overrideSpawnYaw ?? (playerSpawnPoint != null ? playerSpawnPoint.eulerAngles.y : 0f);
+                    Vector3 spawnPos;
+                    float spawnYaw;
+                    if (overrideSpawnPosition.HasValue)
+                    {
+                        spawnPos = overrideSpawnPosition.Value;
+                        spawnYaw = overrideSpawnYaw ?? transform.eulerAngles.y;
+                    }
+                    else if (!CatPositionPersistence.TryLoad(GetPersistenceId(), out spawnPos, out spawnYaw))
+                    {
+                        spawnPos = GetHomeFallbackPosition();
+                        spawnYaw = playerSpawnPoint != null ? playerSpawnPoint.eulerAngles.y : 0f;
+                    }
                     overrideSpawnPosition = null;
                     overrideSpawnYaw = null;
 
@@ -365,11 +386,38 @@ namespace CuatroPatasVR.Comun
 
         private void OnDisable()
         {
+            SavePosition();
             if (wasPlayerActive)
             {
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
             }
+        }
+
+        private string GetPersistenceId() => $"cat_{catIndex}";
+
+        private Vector3 GetHomeFallbackPosition()
+        {
+            Transform home = GameObject.Find("Casa")?.transform;
+            if (home == null)
+                return playerSpawnPoint != null ? playerSpawnPoint.position : transform.position;
+
+            Vector3 offset = homeFallbackOffset;
+            if (offset == Vector3.zero)
+                offset = new Vector3((catIndex - 1) * 1.25f, 0.1f, 0.5f);
+            return home.TransformPoint(offset);
+        }
+
+        private void SavePosition()
+        {
+            if (!hitByCar && !carried)
+                CatPositionPersistence.Save(GetPersistenceId(), transform.position, transform.eulerAngles.y);
+        }
+
+        private void OnApplicationQuit()
+        {
+            SavePosition();
+            CatPositionPersistence.Flush();
         }
     }
 }

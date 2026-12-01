@@ -8,6 +8,7 @@ using CuatroPatasVR.Comun;
 // Si el modelo del gato trae animaciones (Walk / Idle), las reproduce solo.
 public class CatWander : MonoBehaviour
 {
+    public string persistenceId;
     public Transform[] points;
     public NavMeshSurface surface;
     public float speed = 1.5f;
@@ -28,6 +29,7 @@ public class CatWander : MonoBehaviour
     float sleepTimer;
     float nextSleepTime;
     float verticalVelocity;
+    float persistTimer;
     Vector3 lookTarget;
     Vector3 target;
     bool hasTarget;
@@ -42,6 +44,8 @@ public class CatWander : MonoBehaviour
         agent = GetComponent<NavMeshAgent>();
         characterController = GetComponent<CharacterController>();
         modeController = GetComponent<CatModeController>();
+        if (modeController == null && CatPositionPersistence.TryLoad(persistenceId, out Vector3 savedPosition, out float savedYaw))
+            transform.SetPositionAndRotation(savedPosition, Quaternion.Euler(0f, savedYaw, 0f));
         if (agent != null && characterController == null &&
             NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 3f, NavMesh.AllAreas))
         {
@@ -84,6 +88,13 @@ public class CatWander : MonoBehaviour
     {
         if (modeController != null && modeController.IsPlayerControlled)
             return;
+
+        persistTimer -= Time.deltaTime;
+        if (persistTimer <= 0f)
+        {
+            persistTimer = 2f;
+            CatPositionPersistence.Save(persistenceId, transform.position, transform.eulerAngles.y);
+        }
 
         var hm = HouseManager.Instance;
         bool ui = hm != null && hm.IsUIOpen;
@@ -318,5 +329,18 @@ public class CatWander : MonoBehaviour
                 else if (p.name == "IsSleeping" && p.type == AnimatorControllerParameterType.Bool)
                     animator.SetBool("IsSleeping", sleepingNow);
         }
+    }
+
+    void OnDisable()
+    {
+        if (modeController == null)
+            CatPositionPersistence.Save(persistenceId, transform.position, transform.eulerAngles.y);
+    }
+
+    void OnApplicationQuit()
+    {
+        if (modeController == null)
+            CatPositionPersistence.Save(persistenceId, transform.position, transform.eulerAngles.y);
+        CatPositionPersistence.Flush();
     }
 }
