@@ -13,9 +13,14 @@ public class FishPickup : MonoBehaviour
     public float consumeDuration = 0.18f;
 
     SphereCollider pickupTrigger;
+    Renderer[] fishRenderers;
+    bool[] rendererDefaults;
+    bool pickupTriggerDefault;
     Vector3 startPosition;
     float floatPhase;
     bool consumed;
+    bool visibleForCatRole;
+    bool visibilityInitialized;
 
     static AudioClip sharedPickupClip;
     static Texture2D sharedSparkleTex;
@@ -27,6 +32,12 @@ public class FishPickup : MonoBehaviour
         if (pickupTrigger == null)
             pickupTrigger = gameObject.AddComponent<SphereCollider>();
         pickupTrigger.isTrigger = true;
+        pickupTriggerDefault = pickupTrigger.enabled;
+
+        fishRenderers = GetComponentsInChildren<Renderer>(true);
+        rendererDefaults = new bool[fishRenderers.Length];
+        for (int i = 0; i < fishRenderers.Length; i++)
+            rendererDefaults[i] = fishRenderers[i] != null && fishRenderers[i].enabled;
     }
 
     void Start()
@@ -37,11 +48,33 @@ public class FishPickup : MonoBehaviour
 
     void Update()
     {
+        bool showForCat = GameManager.Instance != null &&
+                          GameManager.Instance.data != null &&
+                          GameManager.Instance.data.role == PlayerRole.CatPlayer;
+        if (!visibilityInitialized || showForCat != visibleForCatRole)
+            SetVisibleForCatRole(showForCat);
+
         if (consumed) return;
+        if (!showForCat) return;
 
         transform.position = startPosition +
             Vector3.up * (Mathf.Sin(Time.time * floatFrequency + floatPhase) * floatAmplitude);
         transform.Rotate(Vector3.up, rotationSpeed * Time.deltaTime, Space.World);
+    }
+
+    void SetVisibleForCatRole(bool visible)
+    {
+        for (int i = 0; i < fishRenderers.Length; i++)
+        {
+            if (fishRenderers[i] != null)
+                fishRenderers[i].enabled = visible && rendererDefaults[i];
+        }
+
+        if (pickupTrigger != null)
+            pickupTrigger.enabled = visible && !consumed && pickupTriggerDefault;
+
+        visibleForCatRole = visible;
+        visibilityInitialized = true;
     }
 
     void OnTriggerEnter(Collider other) => TryPickup(other);
