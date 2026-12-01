@@ -534,6 +534,15 @@ public class HouseManager : MonoBehaviour
         return true;
     }
 
+    public void RaiseMood(float amount)
+    {
+        if (amount <= 0f)
+            return;
+
+        D.mood = Mathf.Min(100f, D.mood + amount);
+        UpdateUI();
+    }
+
     static void FX(string kind)
     {
         if (HouseFX.Instance) HouseFX.Instance.Feedback(kind);

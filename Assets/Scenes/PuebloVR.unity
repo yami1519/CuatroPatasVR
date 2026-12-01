@@ -13887,6 +13887,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8128668236925612103, guid: 72b0a50285174459e9d0cb1daf59bac8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1245841376}
+    - targetCorrespondingSourceObject: {fileID: 8128668236925612103, guid: 72b0a50285174459e9d0cb1daf59bac8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1245841382}
   m_SourcePrefab: {fileID: -5645937942226959685, guid: 72b0a50285174459e9d0cb1daf59bac8, type: 3}
 --- !u!1 &200366080
 GameObject:
@@ -69605,6 +69608,7 @@ GameObject:
   - component: {fileID: 917206341}
   - component: {fileID: 917206340}
   - component: {fileID: 917206343}
+  - component: {fileID: 917206344}
   m_Layer: 0
   m_Name: Jugador_Gato3
   m_TagString: Untagged
@@ -69733,6 +69737,22 @@ MonoBehaviour:
   sleepDurationMax: 18
   hungerToEat: 70
   foodAmount: 25
+--- !u!114 &917206344
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 917206338}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ab6554e24db04c9cbc68db32af5dbad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Interactable
+  type: 3
+  label: Acariciar
+  range: 2
+  corazonesParticle: {fileID: 0}
 --- !u!1 &917351602
 GameObject:
   m_ObjectHideFlags: 0
@@ -90883,6 +90903,7 @@ GameObject:
   - component: {fileID: 1187996223}
   - component: {fileID: 1187996222}
   - component: {fileID: 1187996225}
+  - component: {fileID: 1187996226}
   m_Layer: 0
   m_Name: Jugador_Gato1
   m_TagString: Untagged
@@ -91011,6 +91032,22 @@ MonoBehaviour:
   sleepDurationMax: 18
   hungerToEat: 70
   foodAmount: 25
+--- !u!114 &1187996226
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1187996220}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ab6554e24db04c9cbc68db32af5dbad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Interactable
+  type: 3
+  label: Acariciar
+  range: 2
+  corazonesParticle: {fileID: 0}
 --- !u!1 &1190192561
 GameObject:
   m_ObjectHideFlags: 0
@@ -94946,6 +94983,7 @@ GameObject:
   - component: {fileID: 1233454886}
   - component: {fileID: 1233454889}
   - component: {fileID: 1233454890}
+  - component: {fileID: 1233454891}
   m_Layer: 0
   m_Name: MODO PRUEBA PC (WASD + raton)
   m_TagString: Untagged
@@ -95073,6 +95111,21 @@ MonoBehaviour:
   maxHeadPitch: 40
   headTurnSpeed: 10
   interactDistance: 6
+--- !u!114 &1233454891
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1233454881}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77ff2e90336ed4025a18ccb91c32574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CatCarryController
+  cameraTransform: {fileID: 0}
+  carryOffset: {x: 0.35, y: -0.25, z: 0.7}
+  carryMoodPerSecond: 2
 --- !u!1 &1235011305
 GameObject:
   m_ObjectHideFlags: 0
@@ -96231,6 +96284,22 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &1245841382
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1245841374}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ab6554e24db04c9cbc68db32af5dbad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Interactable
+  type: 3
+  label: Acariciar
+  range: 2
+  corazonesParticle: {fileID: 0}
 --- !u!1 &1246493243
 GameObject:
   m_ObjectHideFlags: 0
@@ -168061,6 +168130,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8128668236925612103, guid: 72b0a50285174459e9d0cb1daf59bac8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2071819626}
+    - targetCorrespondingSourceObject: {fileID: 8128668236925612103, guid: 72b0a50285174459e9d0cb1daf59bac8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2071819630}
   m_SourcePrefab: {fileID: -5645937942226959685, guid: 72b0a50285174459e9d0cb1daf59bac8, type: 3}
 --- !u!4 &2071819624 stripped
 Transform:
@@ -168139,6 +168211,22 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &2071819630
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2071819625}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ab6554e24db04c9cbc68db32af5dbad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Interactable
+  type: 3
+  label: Acariciar
+  range: 2
+  corazonesParticle: {fileID: 0}
 --- !u!4 &2076472075 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8080078058319398822, guid: 44298b2913ffc8146a0e25d536489e36, type: 3}
@@ -173210,6 +173298,7 @@ GameObject:
   - component: {fileID: 2144041208}
   - component: {fileID: 2144041207}
   - component: {fileID: 2144041210}
+  - component: {fileID: 2144041211}
   m_Layer: 0
   m_Name: Jugador_Gato2
   m_TagString: Untagged
@@ -173338,6 +173427,22 @@ MonoBehaviour:
   sleepDurationMax: 18
   hungerToEat: 70
   foodAmount: 25
+--- !u!114 &2144041211
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2144041205}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ab6554e24db04c9cbc68db32af5dbad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Interactable
+  type: 3
+  label: Acariciar
+  range: 2
+  corazonesParticle: {fileID: 0}
 --- !u!1 &2146349144
 GameObject:
   m_ObjectHideFlags: 0

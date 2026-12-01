@@ -49,6 +49,7 @@ namespace CuatroPatasVR.Comun
         private Vector3 roamDir;
         private bool wasPlayerActive;
         private bool hitByCar;
+        private bool carried;
 
         // Si la estatua lo asigna, el gato aparece ahí al transformarse (en vez de ir al spawn)
         public static Vector3? overrideSpawnPosition;
@@ -67,6 +68,19 @@ namespace CuatroPatasVR.Comun
 
         public bool IsPlayerControlled => IsThisCatPlayer;
         public bool IsHitByCar => hitByCar;
+        public bool IsCarried => carried;
+
+        public void SetCarried(bool value)
+        {
+            carried = value;
+            if (carried)
+            {
+                if (catWander != null) catWander.enabled = false;
+                return;
+            }
+
+            ApplyModeState(forceTeleport: false);
+        }
 
         public void MarkHitByCar()
         {
@@ -101,6 +115,9 @@ namespace CuatroPatasVR.Comun
 
         private void Update()
         {
+            if (carried)
+                return;
+
             var hm = HouseManager.Instance;
             bool uiOpen = hm != null && hm.IsUIOpen;
             var gm = GameManager.Get();
