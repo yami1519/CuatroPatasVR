@@ -24019,7 +24019,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df9f9840ff02ceb41907183b16d3c2fb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarTrafficMover
-  currentWaypoint: {fileID: 0}
+  currentWaypoint: {fileID: 380508863}
   waypointReachDistance: 1.2
   minSpeed: 4.5
   maxSpeed: 7.5
@@ -88960,7 +88960,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df9f9840ff02ceb41907183b16d3c2fb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarTrafficMover
-  currentWaypoint: {fileID: 0}
+  currentWaypoint: {fileID: 1620018285}
   waypointReachDistance: 1.2
   minSpeed: 4.5
   maxSpeed: 7.5
@@ -98085,7 +98085,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df9f9840ff02ceb41907183b16d3c2fb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarTrafficMover
-  currentWaypoint: {fileID: 0}
+  currentWaypoint: {fileID: 412861302}
   waypointReachDistance: 1.2
   minSpeed: 4.5
   maxSpeed: 7.5
@@ -120156,7 +120156,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df9f9840ff02ceb41907183b16d3c2fb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarTrafficMover
-  currentWaypoint: {fileID: 0}
+  currentWaypoint: {fileID: 785413652}
   waypointReachDistance: 1.2
   minSpeed: 4.5
   maxSpeed: 7.5
@@ -129973,7 +129973,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df9f9840ff02ceb41907183b16d3c2fb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarTrafficMover
-  currentWaypoint: {fileID: 0}
+  currentWaypoint: {fileID: 1449595349}
   waypointReachDistance: 1.2
   minSpeed: 4.5
   maxSpeed: 7.5

@@ -46,6 +46,13 @@ public class CarTrafficMover : MonoBehaviour
         baseY = transform.position.y;
         bouncePhase = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
 
+        if (currentWaypoint == null)
+        {
+            currentWaypoint = FindNearestWaypoint();
+            if (currentWaypoint == null)
+                Debug.LogWarning($"CarTrafficMover '{name}' has no RoadWaypoint in its scene and will remain stationary.", this);
+        }
+
         // Cada carro arranca con una velocidad ligeramente distinta para que no vayan en fila robótica
         targetSpeed = UnityEngine.Random.Range(minSpeed, maxSpeed);
         currentSpeed = targetSpeed;
@@ -62,6 +69,31 @@ public class CarTrafficMover : MonoBehaviour
         ComputeLocalCarBounds();
         SetupCarAudio();
         RefreshTrackedCats();
+    }
+
+    private RoadWaypoint FindNearestWaypoint()
+    {
+        RoadWaypoint nearest = null;
+        float nearestDistance = float.MaxValue;
+        Vector3 carPosition = transform.position;
+        carPosition.y = 0f;
+
+        foreach (RoadWaypoint waypoint in FindObjectsByType<RoadWaypoint>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        {
+            if (waypoint == null || waypoint.gameObject.scene != gameObject.scene)
+                continue;
+
+            Vector3 waypointPosition = waypoint.transform.position;
+            waypointPosition.y = 0f;
+            float distance = (waypointPosition - carPosition).sqrMagnitude;
+            if (distance < nearestDistance)
+            {
+                nearest = waypoint;
+                nearestDistance = distance;
+            }
+        }
+
+        return nearest;
     }
 
     private void ComputeLocalCarBounds()
