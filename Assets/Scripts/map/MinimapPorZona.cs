@@ -11,7 +11,7 @@ public class MinimapPorZona : MonoBehaviour
     [Tooltip("Un Box Collider (puede ser trigger) que cubre toda la casa")]
     public Collider zonaCasa;
 
-    private readonly List<GameObject> barrasCasa = new List<GameObject>();
+    private readonly List<GameObject> hudCasa = new List<GameObject>();
 
     void Start()
     {
@@ -35,10 +35,19 @@ public class MinimapPorZona : MonoBehaviour
                 if (n.StartsWith("Barra_", StringComparison.OrdinalIgnoreCase) ||
                     n.StartsWith("Etiqueta_", StringComparison.OrdinalIgnoreCase))
                 {
-                    barrasCasa.Add(child.gameObject);
+                    hudCasa.Add(child.gameObject);
                 }
             }
+
+            AddHudObject(hm != null && hm.infoText != null ? hm.infoText.gameObject : null);
+            AddHudObject(uiCasa.Find("Reloj")?.gameObject);
         }
+    }
+
+    private void AddHudObject(GameObject gameObject)
+    {
+        if (gameObject != null && !hudCasa.Contains(gameObject))
+            hudCasa.Add(gameObject);
     }
 
     void Update()
@@ -53,7 +62,7 @@ public class MinimapPorZona : MonoBehaviour
         if (minimapCanvas.activeSelf != mostrarMinimapa)
             minimapCanvas.SetActive(mostrarMinimapa);
 
-        foreach (GameObject go in barrasCasa)
+        foreach (GameObject go in hudCasa)
         {
             if (go != null && go.activeSelf != dentroDeCasa)
                 go.SetActive(dentroDeCasa);
