@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.AI;
 using Unity.AI.Navigation;
+using System.Collections.Generic;
+using CuatroPatasVR.Comun;
 
 // El gato pasea por los 5 ambientes usando NavMesh (esquiva muebles y pasa por las puertas).
 // Si el modelo del gato trae animaciones (Walk / Idle), las reproduce solo.
@@ -10,28 +12,38 @@ public class CatWander : MonoBehaviour
     public NavMeshSurface surface;
     public float speed = 1.5f;
     public float waitMin = 2f, waitMax = 5f;
+    public float sleepIntervalMin = 35f, sleepIntervalMax = 75f;
+    public float sleepDurationMin = 8f, sleepDurationMax = 18f;
+    public float hungerToEat = 70f;
+    public float foodAmount = 25f;
 
     NavMeshAgent agent;
+    CharacterController characterController;
+    CatModeController modeController;
     Animation anim;
     Animator animator;
-    string walkClip, idleClip;
+    string walkClip, idleClip, sleepClip;
     float wait = 1f;
     float pauseTimer;
+    float sleepTimer;
+    float nextSleepTime;
+    float verticalVelocity;
     Vector3 lookTarget;
+    Vector3 target;
+    bool hasTarget;
+    bool eating;
+    bool sleeping;
+    readonly List<Vector3> routePoints = new List<Vector3>();
 
     bool Ready => agent != null && agent.enabled && agent.isOnNavMesh;
 
     void Start()
     {
-        // Si el jugador está controlando este gato, no inicies el paseo automático
-        if (GameManager.Get().data.role == PlayerRole.CatPlayer)
-        {
-            enabled = false;
-            return;
-        }
-
         agent = GetComponent<NavMeshAgent>();
-        if (agent != null && NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 3f, NavMesh.AllAreas))
+        characterController = GetComponent<CharacterController>();
+        modeController = GetComponent<CatModeController>();
+        if (agent != null && characterController == null &&
+            NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 3f, NavMesh.AllAreas))
         {
             transform.position = hit.position;
             agent.enabled = true;
@@ -50,10 +62,13 @@ public class CatWander : MonoBehaviour
                 string n = s.name.ToLower();
                 if (walkClip == null && n.Contains("walk")) walkClip = s.name;
                 if (idleClip == null && (n.Contains("idle") || n.Contains("sit"))) idleClip = s.name;
+                if (sleepClip == null && (n.Contains("sleep") || n.Contains("lay"))) sleepClip = s.name;
                 s.wrapMode = WrapMode.Loop;
             }
         }
         animator = GetComponentInChildren<Animator>();
+        BuildRoutePoints();
+        nextSleepTime = Time.time + Random.Range(sleepIntervalMin, sleepIntervalMax);
     }
 
     // Se queda quieto mirando al jugador (cuando lo acarician o le sirven comida)
@@ -67,7 +82,7 @@ public class CatWander : MonoBehaviour
 
     void Update()
     {
-        if (GameManager.Get().data.role == PlayerRole.CatPlayer)
+        if (modeController != null && modeController.IsPlayerControlled)
             return;
 
         var hm = HouseManager.Instance;
@@ -75,7 +90,8 @@ public class CatWander : MonoBehaviour
         if (Ready) agent.isStopped = ui || pauseTimer > 0f;
         if (ui) return;
 
-        bool sick = GameManager.Get().data.catIsSick;
+        var gm = GameManager.Get();
+        bool sick = gm != null && gm.data != null && gm.data.catIsSick;
         if (Ready) agent.speed = speed * (sick ? 0.5f : 1f);
 
         if (pauseTimer > 0f)
@@ -89,9 +105,51 @@ public class CatWander : MonoBehaviour
             return;
         }
 
-        if (!Ready) { PlayAnim(false); return; }
+        if (sleeping)
+        {
+            sleepTimer -= Time.deltaTime;
+            PlayAnim(false, true);
+            if (sleepTimer <= 0f)
+            {
+                sleeping = false;
+                nextSleepTime = Time.time + Random.Range(sleepIntervalMin, sleepIntervalMax);
+            }
+            return;
+        }
 
-        bool moving = agent.pathPending || (agent.hasPath && agent.remainingDistance > agent.stoppingDistance + 0.05f);
+        if (eating)
+        {
+            if (Vector3.Distance(transform.position, target) <= 0.65f)
+            {
+                if (Ready) agent.isStopped = true;
+                wait -= Time.deltaTime;
+                PlayAnim(false);
+                if (wait <= 0f)
+                {
+                    hm?.TryAutonomousFeed(foodAmount);
+                    eating = false;
+                    hasTarget = false;
+                    wait = Random.Range(waitMin, waitMax);
+                }
+                return;
+            }
+
+            MoveToTarget(sick);
+            return;
+        }
+
+        if (TryStartEating(hm))
+            return;
+
+        if (Time.time >= nextSleepTime && !hasTarget)
+        {
+            sleeping = true;
+            sleepTimer = Random.Range(sleepDurationMin, sleepDurationMax);
+            PlayAnim(false, true);
+            return;
+        }
+
+        bool moving = MoveToTarget(sick);
         PlayAnim(moving);
 
         if (!moving)
@@ -107,18 +165,149 @@ public class CatWander : MonoBehaviour
 
     void PickTarget()
     {
-        Vector3 t = (points != null && points.Length > 0)
-            ? points[Random.Range(0, points.Length)].position + new Vector3(Random.Range(-0.8f, 0.8f), 0f, Random.Range(-0.8f, 0.8f))
-            : transform.position + new Vector3(Random.Range(-4f, 4f), 0f, Random.Range(-4f, 4f));
-        if (NavMesh.SamplePosition(t, out NavMeshHit hit, 1.5f, NavMesh.AllAreas))
-            agent.SetDestination(hit.position);
+        Vector3 candidate = transform.position;
+        if (points != null && points.Length > 0)
+        {
+            Transform point = points[Random.Range(0, points.Length)];
+            if (point != null)
+                candidate = point.position;
+        }
+        else if (routePoints.Count > 0)
+        {
+            candidate = routePoints[Random.Range(0, routePoints.Count)];
+        }
+        else
+        {
+            candidate += new Vector3(Random.Range(-2f, 2f), 0f, Random.Range(-2f, 2f));
+        }
+
+        target = candidate + new Vector3(Random.Range(-0.25f, 0.25f), 0f, Random.Range(-0.25f, 0.25f));
+        if (Ready && NavMesh.SamplePosition(target, out NavMeshHit hit, 1.5f, NavMesh.AllAreas))
+            target = hit.position;
+        if (Ready)
+            agent.SetDestination(target);
+        hasTarget = true;
     }
 
-    void PlayAnim(bool walking)
+    bool MoveToTarget(bool sick)
+    {
+        if (!hasTarget)
+            return false;
+
+        if (Ready)
+        {
+            bool moving = agent.pathPending || (agent.hasPath && agent.remainingDistance > agent.stoppingDistance + 0.05f);
+            if (!agent.pathPending && (!agent.hasPath || agent.remainingDistance <= agent.stoppingDistance + 0.05f))
+                hasTarget = false;
+            return moving;
+        }
+
+        Vector3 direction = target - transform.position;
+        direction.y = 0f;
+        float distance = direction.magnitude;
+        if (distance <= 0.15f)
+        {
+            hasTarget = false;
+            return false;
+        }
+
+        direction /= distance;
+        float moveSpeed = speed * (sick ? 0.5f : 1f);
+        Vector3 step = direction * moveSpeed * Time.deltaTime;
+        if (characterController != null && characterController.enabled)
+        {
+            if (characterController.isGrounded && verticalVelocity < 0f)
+                verticalVelocity = -2f;
+            else
+                verticalVelocity += Physics.gravity.y * Time.deltaTime;
+            characterController.Move(step + Vector3.up * (verticalVelocity * Time.deltaTime));
+        }
+        else
+        {
+            Vector3 origin = transform.position + Vector3.up * 0.2f;
+            float radius = 0.2f;
+            if (Physics.SphereCast(origin, radius, direction, out RaycastHit hit, step.magnitude + 0.25f, ~0, QueryTriggerInteraction.Ignore) &&
+                hit.transform != transform && !hit.transform.IsChildOf(transform))
+            {
+                hasTarget = false;
+                wait = 0f;
+                return false;
+            }
+            transform.position += step;
+        }
+
+        Quaternion desired = Quaternion.LookRotation(direction, Vector3.up);
+        transform.rotation = Quaternion.Slerp(transform.rotation, desired, 8f * Time.deltaTime);
+        return true;
+    }
+
+    bool TryStartEating(HouseManager houseManager)
+    {
+        var gm = GameManager.Get();
+        if (houseManager == null || gm == null || gm.data == null ||
+            gm.data.hunger >= hungerToEat || gm.data.foodStock <= 0)
+            return false;
+
+        Interactable bowl = null;
+        float closest = float.MaxValue;
+        foreach (Interactable interactable in Interactable.All)
+        {
+            if (interactable == null || interactable.type != InteractionType.Alimentar)
+                continue;
+            float distance = (interactable.transform.position - transform.position).sqrMagnitude;
+            if (distance < closest)
+            {
+                closest = distance;
+                bowl = interactable;
+            }
+        }
+
+        if (bowl == null)
+            return false;
+
+        target = bowl.transform.position;
+        eating = true;
+        hasTarget = true;
+        wait = 2f;
+        if (Ready && NavMesh.SamplePosition(target, out NavMeshHit hit, 1.5f, NavMesh.AllAreas))
+        {
+            target = hit.position;
+            agent.SetDestination(target);
+        }
+        return true;
+    }
+
+    void BuildRoutePoints()
+    {
+        if (points != null && points.Length > 0)
+            return;
+
+        foreach (CatWander cat in FindObjectsByType<CatWander>(FindObjectsSortMode.None))
+        {
+            if (cat == null || cat == this || cat.transform.IsChildOf(transform))
+                continue;
+            if (cat.transform.parent != null && cat.transform.parent.name == "Casa")
+                routePoints.Add(cat.transform.position);
+        }
+
+        foreach (CatModeController cat in FindObjectsByType<CatModeController>(FindObjectsSortMode.None))
+        {
+            if (cat == null || cat.transform.IsChildOf(transform))
+                continue;
+            if (Vector3.Distance(cat.transform.position, transform.position) < 20f)
+                routePoints.Add(cat.transform.position);
+        }
+
+        DoorToggle door = FindAnyObjectByType<DoorToggle>();
+        if (door != null && door.IsOpen)
+            routePoints.Add(door.transform.position + door.transform.forward * 2f);
+    }
+
+    void PlayAnim(bool walking, bool sleepingNow = false)
     {
         if (anim != null)
         {
-            string c = walking ? walkClip : idleClip;
+            string c = sleepingNow ? sleepClip : walking ? walkClip : idleClip;
             if (c != null && !anim.IsPlaying(c)) anim.CrossFade(c, 0.2f);
         }
         if (animator != null && animator.runtimeAnimatorController != null)
@@ -126,6 +315,8 @@ public class CatWander : MonoBehaviour
             foreach (var p in animator.parameters)
                 if (p.name == "Speed" && p.type == AnimatorControllerParameterType.Float)
                     animator.SetFloat("Speed", walking ? 1f : 0f);
+                else if (p.name == "IsSleeping" && p.type == AnimatorControllerParameterType.Bool)
+                    animator.SetBool("IsSleeping", sleepingNow);
         }
     }
 }

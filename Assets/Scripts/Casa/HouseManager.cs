@@ -521,6 +521,19 @@ public class HouseManager : MonoBehaviour
         FX("comer");
     }
 
+    public bool TryAutonomousFeed(float amount)
+    {
+        if (amount <= 0f || D.foodStock <= 0 || D.hunger >= 95f)
+            return false;
+
+        D.foodStock--;
+        D.hunger = Mathf.Min(100f, D.hunger + amount);
+        GameManager.Get().Save();
+        UpdateUI();
+        FX("comer");
+        return true;
+    }
+
     static void FX(string kind)
     {
         if (HouseFX.Instance) HouseFX.Instance.Feedback(kind);

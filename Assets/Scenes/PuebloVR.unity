@@ -18436,6 +18436,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: db5d528ce595c9b4585d926041b8dad9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1802164982}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: db5d528ce595c9b4585d926041b8dad9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1802164983}
   m_SourcePrefab: {fileID: 100100000, guid: db5d528ce595c9b4585d926041b8dad9, type: 3}
 --- !u!1001 &253347557
 PrefabInstance:
@@ -69601,6 +69604,7 @@ GameObject:
   - component: {fileID: 917206342}
   - component: {fileID: 917206341}
   - component: {fileID: 917206340}
+  - component: {fileID: 917206343}
   m_Layer: 0
   m_Name: Jugador_Gato3
   m_TagString: Untagged
@@ -69639,7 +69643,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CuatroPatasVR.Comun.CatModeController
   catIndex: 2
   playerSpawnPoint: {fileID: 1016699193}
-  roamWhenNotControlled: 0
+  roamWhenNotControlled: 1
   eyeAnchor: {fileID: 1010630700}
   catEyeCamera: {fileID: 1010630702}
   otherCamerasToDisable:
@@ -69706,6 +69710,29 @@ CapsuleCollider:
   m_Height: 0.44688553
   m_Direction: 1
   m_Center: {x: -0.11995894, y: -0.0903233, z: -0.08520594}
+--- !u!114 &917206343
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 917206338}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1470a3e38b803462781ca703839afece, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CatWander
+  points: []
+  surface: {fileID: 0}
+  speed: 1.5
+  waitMin: 2
+  waitMax: 5
+  sleepIntervalMin: 35
+  sleepIntervalMax: 75
+  sleepDurationMin: 8
+  sleepDurationMax: 18
+  hungerToEat: 70
+  foodAmount: 25
 --- !u!1 &917351602
 GameObject:
   m_ObjectHideFlags: 0
@@ -90855,6 +90882,7 @@ GameObject:
   - component: {fileID: 1187996224}
   - component: {fileID: 1187996223}
   - component: {fileID: 1187996222}
+  - component: {fileID: 1187996225}
   m_Layer: 0
   m_Name: Jugador_Gato1
   m_TagString: Untagged
@@ -90893,7 +90921,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CuatroPatasVR.Comun.CatModeController
   catIndex: 0
   playerSpawnPoint: {fileID: 1016699193}
-  roamWhenNotControlled: 0
+  roamWhenNotControlled: 1
   eyeAnchor: {fileID: 723719040}
   catEyeCamera: {fileID: 723719042}
   otherCamerasToDisable:
@@ -90960,6 +90988,29 @@ CapsuleCollider:
   m_Height: 0.44688553
   m_Direction: 1
   m_Center: {x: -0.11995894, y: -0.0903233, z: -0.08520594}
+--- !u!114 &1187996225
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1187996220}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1470a3e38b803462781ca703839afece, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CatWander
+  points: []
+  surface: {fileID: 0}
+  speed: 1.5
+  waitMin: 2
+  waitMax: 5
+  sleepIntervalMin: 35
+  sleepIntervalMax: 75
+  sleepDurationMin: 8
+  sleepDurationMax: 18
+  hungerToEat: 70
+  foodAmount: 25
 --- !u!1 &1190192561
 GameObject:
   m_ObjectHideFlags: 0
@@ -95013,12 +95064,15 @@ MonoBehaviour:
   lookSensitivity: 0.15
   minPitch: -60
   maxPitch: 60
+  lockCursorOnStart: 1
   moveSpeed: 4
+  runMultiplier: 2
   bodyTurnSpeed: 10
   gravity: -20
   maxHeadYaw: 65
   maxHeadPitch: 40
   headTurnSpeed: 10
+  interactDistance: 6
 --- !u!1 &1235011305
 GameObject:
   m_ObjectHideFlags: 0
@@ -96149,6 +96203,12 @@ MonoBehaviour:
   speed: 0.7
   waitMin: 3
   waitMax: 7
+  sleepIntervalMin: 35
+  sleepIntervalMax: 75
+  sleepDurationMin: 8
+  sleepDurationMax: 18
+  hungerToEat: 70
+  foodAmount: 25
 --- !u!195 &1245841380
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -96156,7 +96216,7 @@ NavMeshAgent:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1245841374}
-  m_Enabled: 1
+  m_Enabled: 0
   m_AgentTypeID: 0
   m_Radius: 0.15
   m_Speed: 3.5
@@ -140101,6 +140161,29 @@ MonoBehaviour:
   label: "Cari\xF1o"
   range: 2
   corazonesParticle: {fileID: 1852799012}
+--- !u!114 &1802164983
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1802164976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1470a3e38b803462781ca703839afece, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CatWander
+  points: []
+  surface: {fileID: 0}
+  speed: 0.7
+  waitMin: 2
+  waitMax: 5
+  sleepIntervalMin: 35
+  sleepIntervalMax: 75
+  sleepDurationMin: 8
+  sleepDurationMax: 18
+  hungerToEat: 70
+  foodAmount: 25
 --- !u!1 &1802462043
 GameObject:
   m_ObjectHideFlags: 0
@@ -168028,6 +168111,12 @@ MonoBehaviour:
   speed: 0.7
   waitMin: 3
   waitMax: 7
+  sleepIntervalMin: 35
+  sleepIntervalMax: 75
+  sleepDurationMin: 8
+  sleepDurationMax: 18
+  hungerToEat: 70
+  foodAmount: 25
 --- !u!195 &2071819628
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -168035,7 +168124,7 @@ NavMeshAgent:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2071819625}
-  m_Enabled: 1
+  m_Enabled: 0
   m_AgentTypeID: 0
   m_Radius: 0.15
   m_Speed: 3.5
@@ -173120,6 +173209,7 @@ GameObject:
   - component: {fileID: 2144041209}
   - component: {fileID: 2144041208}
   - component: {fileID: 2144041207}
+  - component: {fileID: 2144041210}
   m_Layer: 0
   m_Name: Jugador_Gato2
   m_TagString: Untagged
@@ -173158,7 +173248,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CuatroPatasVR.Comun.CatModeController
   catIndex: 1
   playerSpawnPoint: {fileID: 1016699193}
-  roamWhenNotControlled: 0
+  roamWhenNotControlled: 1
   eyeAnchor: {fileID: 267087978}
   catEyeCamera: {fileID: 267087980}
   otherCamerasToDisable:
@@ -173225,6 +173315,29 @@ CapsuleCollider:
   m_Height: 0.44688553
   m_Direction: 1
   m_Center: {x: -0.11995894, y: -0.0903233, z: -0.08520594}
+--- !u!114 &2144041210
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2144041205}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1470a3e38b803462781ca703839afece, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CatWander
+  points: []
+  surface: {fileID: 0}
+  speed: 1.5
+  waitMin: 2
+  waitMax: 5
+  sleepIntervalMin: 35
+  sleepIntervalMax: 75
+  sleepDurationMin: 8
+  sleepDurationMax: 18
+  hungerToEat: 70
+  foodAmount: 25
 --- !u!1 &2146349144
 GameObject:
   m_ObjectHideFlags: 0

@@ -14,7 +14,7 @@ namespace CuatroPatasVR.Comun
 
         [Header("Paseo cuando NO eres este gato jugador")]
         [Tooltip("Si está marcado, camina solo cuando no controlas a este gato. Si está desmarcado, se queda quieto.")]
-        [SerializeField] private bool roamWhenNotControlled = false;
+        [SerializeField] private bool roamWhenNotControlled = true;
 
         [Header("Ojos y Cámara del Gato")]
         [SerializeField] private Transform eyeAnchor;
@@ -151,7 +151,8 @@ namespace CuatroPatasVR.Comun
             }
             else if (roamWhenNotControlled)
             {
-                UpdateRoamAI();
+                if (catWander == null || !catWander.enabled)
+                    UpdateRoamAI();
             }
             else
             {
@@ -244,8 +245,8 @@ namespace CuatroPatasVR.Comun
                     navAgent.enabled = true;
                 }
 
-                if (catWander != null && navAgent != null && navAgent.enabled)
-                    catWander.enabled = true;
+                if (catWander != null)
+                    catWander.enabled = roamWhenNotControlled;
 
                 if (wasControllingBefore && !catPlayerMode)
                 {
