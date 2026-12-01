@@ -71,6 +71,7 @@ namespace CuatroPatasVR.Comun
         public bool IsPlayerControlled => IsThisCatPlayer;
         public bool IsHitByCar => hitByCar;
         public bool IsCarried => carried;
+        public int CatIndex => catIndex;
 
         public void SetCarried(bool value)
         {
@@ -105,6 +106,7 @@ namespace CuatroPatasVR.Comun
 
         private void Start()
         {
+            persistTimer = 2f;
             ApplyModeState(forceTeleport: true);
             PickNewRoamDirection();
             Invoke(nameof(SyncRoleOnSceneLoad), 0.05f);
@@ -120,13 +122,6 @@ namespace CuatroPatasVR.Comun
             if (carried)
                 return;
 
-            persistTimer -= Time.deltaTime;
-            if (persistTimer <= 0f)
-            {
-                persistTimer = 2f;
-                SavePosition();
-            }
-
             var hm = HouseManager.Instance;
             bool uiOpen = hm != null && hm.IsUIOpen;
             var gm = GameManager.Get();
@@ -139,6 +134,7 @@ namespace CuatroPatasVR.Comun
                     Cursor.lockState = CursorLockMode.None;
                     Cursor.visible = true;
                 }
+                UpdatePositionPersistence();
                 return;
             }
 
@@ -162,6 +158,8 @@ namespace CuatroPatasVR.Comun
                 ApplyModeState(forceTeleport: isPlayerNow);
             }
 
+            UpdatePositionPersistence();
+
             if (isPlayerNow)
             {
                 if (uiOpen)
@@ -184,6 +182,16 @@ namespace CuatroPatasVR.Comun
             {
                 MoveWithGravity(Vector3.zero);
             }
+        }
+
+        private void UpdatePositionPersistence()
+        {
+            persistTimer -= Time.deltaTime;
+            if (persistTimer > 0f)
+                return;
+
+            persistTimer = 2f;
+            SavePosition();
         }
 
         private void LateUpdate()
@@ -216,12 +224,12 @@ namespace CuatroPatasVR.Comun
                     float spawnYaw;
                     if (overrideSpawnPosition.HasValue)
                     {
-                        spawnPos = overrideSpawnPosition.Value;
+                        spawnPos = CatGroundSnap.SnapToGroundOrHome(overrideSpawnPosition.Value, transform);
                         spawnYaw = overrideSpawnYaw ?? transform.eulerAngles.y;
                     }
-                    else if (!CatPositionPersistence.TryLoad(GetPersistenceId(), out spawnPos, out spawnYaw))
+                    else if (!CatPositionPersistence.TryLoadGrounded(GetPersistenceId(), transform, out spawnPos, out spawnYaw))
                     {
-                        spawnPos = GetHomeFallbackPosition();
+                        spawnPos = CatGroundSnap.SnapToGroundOrHome(GetHomeFallbackPosition(), transform);
                         spawnYaw = playerSpawnPoint != null ? playerSpawnPoint.eulerAngles.y : 0f;
                     }
                     overrideSpawnPosition = null;
@@ -266,6 +274,12 @@ namespace CuatroPatasVR.Comun
                 if (catEyeCamera != null)
                     catEyeCamera.enabled = false;
 
+                Vector3 safePosition = CatGroundSnap.SnapToGroundOrHome(transform.position, transform);
+                bool characterControllerWasEnabled = cc.enabled;
+                cc.enabled = false;
+                transform.position = safePosition;
+                cc.enabled = characterControllerWasEnabled;
+
                 var gm = GameManager.Get();
                 bool catPlayerMode = gm != null && gm.data != null && gm.data.role == PlayerRole.CatPlayer;
                 if (!catPlayerMode && otherCamerasToDisable != null)
@@ -284,7 +298,11 @@ namespace CuatroPatasVR.Comun
                 }
 
                 if (catWander != null)
+                {
+                    if (wasControllingBefore)
+                        catWander.ResumeRoamingFromCurrentPosition();
                     catWander.enabled = roamWhenNotControlled;
+                }
 
                 if (wasControllingBefore && !catPlayerMode)
                 {
@@ -411,7 +429,7 @@ namespace CuatroPatasVR.Comun
         private void SavePosition()
         {
             if (!hitByCar && !carried)
-                CatPositionPersistence.Save(GetPersistenceId(), transform.position, transform.eulerAngles.y);
+                CatPositionPersistence.Save(GetPersistenceId(), transform.position, transform.eulerAngles.y, transform);
         }
 
         private void OnApplicationQuit()

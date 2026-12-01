@@ -102,34 +102,55 @@ public class EstatuaDeGato : MonoBehaviour
             }
             else
             {
-                // Cambiar de gato SIN moverte: el nuevo gato aparece donde está el actual
-                Transform gatoActual = null;
-                foreach (var g in gatos)
-                {
-                    if (g != null && g.IsPlayerControlled) { gatoActual = g.transform; break; }
-                }
-                if (gatoActual != null)
-                {
-                    fxExtraPos = gatoActual.position + Vector3.up * 0.35f;
-                    CatModeController.overrideSpawnPosition = gatoActual.position;
-                    CatModeController.overrideSpawnYaw = gatoActual.eulerAngles.y;
-                }
+                CatModeController targetCat = GetCatByIndex(siguiente);
+                Vector3 spawnPos = GetStatueSpawnPosition(targetCat);
+                fxExtraPos = spawnPos + Vector3.up * 0.35f;
+                CatModeController.overrideSpawnPosition = spawnPos;
+                CatModeController.overrideSpawnYaw = transform.eulerAngles.y;
                 EmitMagicBurst(transform.position + Vector3.up * 0.8f, fxExtraPos);
                 gm.SetRoleAndCat(PlayerRole.CatPlayer, siguiente);
             }
         }
         else
         {
-            // Humano -> gato 1, apareciendo frente a la estatua, clavado en el piso
-            Vector3 pos = transform.position + transform.forward * 1.0f;
-            if (Physics.Raycast(pos + Vector3.up * 2f, Vector3.down, out RaycastHit hit, 10f))
-                pos = hit.point + Vector3.up * 0.05f;
-
+            CatModeController targetCat = GetCatByIndex(0);
+            Vector3 pos = GetStatueSpawnPosition(targetCat);
             CatModeController.overrideSpawnPosition = pos;
             CatModeController.overrideSpawnYaw = transform.eulerAngles.y;
             EmitMagicBurst(transform.position + Vector3.up * 0.8f, pos + Vector3.up * 0.35f);
             gm.SetRoleAndCat(PlayerRole.CatPlayer, 0);
         }
+    }
+
+    CatModeController GetCatByIndex(int index)
+    {
+        foreach (CatModeController cat in gatos)
+        {
+            if (cat != null && cat.CatIndex == index)
+                return cat;
+        }
+
+        return null;
+    }
+
+    Vector3 GetStatueSpawnPosition(CatModeController targetCat)
+    {
+        Vector3 side = transform.right;
+        side.y = 0f;
+        if (side.sqrMagnitude < 0.001f)
+            side = Vector3.right;
+        side.Normalize();
+
+        Vector3 forward = transform.forward;
+        forward.y = 0f;
+        if (forward.sqrMagnitude < 0.001f)
+            forward = Vector3.forward;
+        forward.Normalize();
+
+        float catIndex = targetCat != null ? targetCat.CatIndex : 0;
+        float spread = (catIndex - (totalGatos - 1) * 0.5f) * 1.1f;
+        Vector3 candidate = transform.position + side * 1.25f + forward * spread;
+        return CatGroundSnap.SnapToGroundOrHome(candidate, targetCat != null ? targetCat.transform : null);
     }
 
     void EmitMagicBurst(Vector3 statuePos, Vector3 spawnPos)

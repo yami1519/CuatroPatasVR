@@ -39,13 +39,29 @@ public class CatWander : MonoBehaviour
 
     bool Ready => agent != null && agent.enabled && agent.isOnNavMesh;
 
+    void Awake()
+    {
+        modeController = GetComponent<CatModeController>();
+    }
+
     void Start()
     {
         agent = GetComponent<NavMeshAgent>();
         characterController = GetComponent<CharacterController>();
-        modeController = GetComponent<CatModeController>();
-        if (modeController == null && CatPositionPersistence.TryLoad(persistenceId, out Vector3 savedPosition, out float savedYaw))
-            transform.SetPositionAndRotation(savedPosition, Quaternion.Euler(0f, savedYaw, 0f));
+        if (modeController == null)
+        {
+            Vector3 startPosition = transform.position;
+            float startYaw = transform.eulerAngles.y;
+            if (CatPositionPersistence.TryLoadGrounded(persistenceId, transform, out Vector3 savedPosition, out float savedYaw))
+            {
+                startPosition = savedPosition;
+                startYaw = savedYaw;
+            }
+
+            transform.SetPositionAndRotation(
+                CatGroundSnap.SnapToGroundOrHome(startPosition, transform),
+                Quaternion.Euler(0f, startYaw, 0f));
+        }
         if (agent != null && characterController == null &&
             NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 3f, NavMesh.AllAreas))
         {
@@ -84,6 +100,15 @@ public class CatWander : MonoBehaviour
         wait = seconds;
     }
 
+    public void ResumeRoamingFromCurrentPosition()
+    {
+        if (Ready) agent.ResetPath();
+        hasTarget = false;
+        eating = false;
+        pauseTimer = 0f;
+        wait = 0f;
+    }
+
     void Update()
     {
         if (modeController != null && modeController.IsPlayerControlled)
@@ -93,7 +118,7 @@ public class CatWander : MonoBehaviour
         if (persistTimer <= 0f)
         {
             persistTimer = 2f;
-            CatPositionPersistence.Save(persistenceId, transform.position, transform.eulerAngles.y);
+            CatPositionPersistence.Save(persistenceId, transform.position, transform.eulerAngles.y, transform);
         }
 
         var hm = HouseManager.Instance;
@@ -231,7 +256,18 @@ public class CatWander : MonoBehaviour
                 verticalVelocity = -2f;
             else
                 verticalVelocity += Physics.gravity.y * Time.deltaTime;
-            characterController.Move(step + Vector3.up * (verticalVelocity * Time.deltaTime));
+            Vector3 positionBeforeMove = transform.position;
+            CollisionFlags collisionFlags = characterController.Move(step + Vector3.up * (verticalVelocity * Time.deltaTime));
+            Vector3 actualMovement = transform.position - positionBeforeMove;
+            actualMovement.y = 0f;
+            if ((collisionFlags & CollisionFlags.Sides) != 0 &&
+                step.sqrMagnitude > 0.0001f &&
+                actualMovement.sqrMagnitude < step.sqrMagnitude * 0.25f)
+            {
+                hasTarget = false;
+                wait = 0f;
+                return false;
+            }
         }
         else
         {
@@ -334,13 +370,13 @@ public class CatWander : MonoBehaviour
     void OnDisable()
     {
         if (modeController == null)
-            CatPositionPersistence.Save(persistenceId, transform.position, transform.eulerAngles.y);
+            CatPositionPersistence.Save(persistenceId, transform.position, transform.eulerAngles.y, transform);
     }
 
     void OnApplicationQuit()
     {
         if (modeController == null)
-            CatPositionPersistence.Save(persistenceId, transform.position, transform.eulerAngles.y);
+            CatPositionPersistence.Save(persistenceId, transform.position, transform.eulerAngles.y, transform);
         CatPositionPersistence.Flush();
     }
 }

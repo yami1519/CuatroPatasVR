@@ -143,8 +143,7 @@ public sealed class CatCarryController : MonoBehaviour
 
         cat.SetParent(null, true);
         Vector3 releasePosition = transform.position + transform.forward * 0.85f;
-        if (Physics.Raycast(releasePosition + Vector3.up, Vector3.down, out RaycastHit ground, 3f, ~0, QueryTriggerInteraction.Ignore))
-            releasePosition.y = ground.point.y;
+        releasePosition = CatGroundSnap.SnapToGroundOrHome(releasePosition, cat);
         cat.position = releasePosition;
 
         for (int i = 0; i < carriedColliders.Count; i++)
