@@ -98,6 +98,13 @@ namespace CuatroPatasVR.Comun
 
         private void Update()
         {
+            var gm = GameManager.Instance;
+            if (gm != null && gm.data != null && gm.data.role == PlayerRole.CatPlayer)
+            {
+                SetAnimatorSpeed(0f);
+                return;
+            }
+
             var kb = Keyboard.current;
             var mouse = Mouse.current;
             if (kb == null) return;
@@ -236,6 +243,8 @@ namespace CuatroPatasVR.Comun
         private void LateUpdate()
         {
             if (headBone == null || cameraTransform == null || cameraTransform == transform) return;
+            var gm = GameManager.Instance;
+            if (gm != null && gm.data != null && gm.data.role == PlayerRole.CatPlayer) return;
             if (controller == null || !controller.enabled || !controller.gameObject.activeInHierarchy) return;
 
             Vector3 localLookDir = transform.InverseTransformDirection(cameraTransform.forward);

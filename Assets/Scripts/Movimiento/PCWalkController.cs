@@ -70,6 +70,10 @@ namespace CuatroPatasVR.Comun
 
         private void Update()
         {
+            var gm = GameManager.Instance;
+            if (gm != null && gm.data != null && gm.data.role == PlayerRole.CatPlayer)
+                return;
+
             var kb = Keyboard.current;
             var mouse = Mouse.current;
             if (kb == null || mouse == null) return;
