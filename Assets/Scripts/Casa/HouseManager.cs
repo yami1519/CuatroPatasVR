@@ -11,6 +11,8 @@ using CuatroPatasVR.Comun;
 // accidentes por falta de prevención y game over.
 public class HouseManager : MonoBehaviour
 {
+    private const string DisabledRunSceneName = "Disabled";
+
     public static HouseManager Instance { get; private set; }
 
     [Header("Desgaste por segundo (0-100)")]
@@ -251,6 +253,12 @@ public class HouseManager : MonoBehaviour
 
     void GoRun()
     {
+        if (string.IsNullOrWhiteSpace(runSceneName) || runSceneName == DisabledRunSceneName)
+        {
+            Say("El trabajo de correr está desactivado. Usa la moto para trabajar.");
+            return;
+        }
+
         if (!D.CanRun)
         {
             Say("Ya es de noche. Cuida a tu gato y ve a dormir antes de salir otra vez.");

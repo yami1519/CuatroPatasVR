@@ -63661,7 +63661,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 826544630}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9ab6554e24db04c9cbc68db32af5dbad, type: 3}
   m_Name: 
@@ -92951,7 +92951,7 @@ MonoBehaviour:
   netVisual: {fileID: 651072887}
   catBedVisual: {fileID: 1406271455}
   doorLockVisual: {fileID: 0}
-  runSceneName: Menu
+  runSceneName: Disabled
   menuSceneName: Menu
 --- !u!114 &1214531833
 MonoBehaviour:
