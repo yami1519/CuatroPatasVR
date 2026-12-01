@@ -523,10 +523,13 @@ namespace CuatroPatasVR.Comun
                 else
                     targetColor = new Color(0.99f, 0.98f, 0.95f, 1f);
 
-                if (rainIntensity > 0.05f)
+                bool cieloNublado = ClimaLluviaAnimado.Instance != null &&
+                                     ClimaLluviaAnimado.Instance.CieloNublado;
+                if (cieloNublado || rainIntensity > 0.05f)
                 {
                     Color overcast = isNight ? new Color(0.12f, 0.14f, 0.22f, 1f) : new Color(0.55f, 0.60f, 0.67f, 1f);
-                    targetColor = Color.Lerp(targetColor, overcast, rainIntensity * 0.85f);
+                    float overcastBlend = rainIntensity > 0.05f ? rainIntensity * 0.85f : 0.55f;
+                    targetColor = Color.Lerp(targetColor, overcast, overcastBlend);
                 }
 
                 Color current = cloudMat.HasProperty("_BaseColor") ? cloudMat.GetColor("_BaseColor") : cloudMat.color;

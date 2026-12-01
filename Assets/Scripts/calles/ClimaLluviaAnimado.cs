@@ -23,10 +23,22 @@ namespace CuatroPatasVR.Comun
         private const float RainSpawnHeight = 13f;
         private const float LightRainIntensity = 0.65f;
         private const float StormIntensity = 1.0f;
+        private const float MinWeatherCheckSeconds = 45f;
+        private const float MaxWeatherCheckSeconds = 75f;
+        private const float MinCloudyDuration = 40f;
+        private const float MaxCloudyDuration = 70f;
+        private const float MinRainDuration = 25f;
+        private const float MaxRainDuration = 45f;
+        private const float CloudyChance = 0.4f;
+        private const float RainChanceWhenCloudy = 0.5f;
 
-        private EstadoClima estado = EstadoClima.LluviaSuave;
+        private EstadoClima estado = EstadoClima.Despejado;
         private float currentIntensity;
-        private float targetIntensity = LightRainIntensity;
+        private float targetIntensity;
+        private float weatherCheckTimer;
+        private float cloudyRemaining;
+        private float rainRemaining;
+        private bool isCloudy;
 
         private Transform rainRoot;
         private Transform mistRoot;
@@ -71,6 +83,8 @@ namespace CuatroPatasVR.Comun
         public static ClimaLluviaAnimado Instance { get; private set; }
         public EstadoClima EstadoActual => estado;
         public float IntensidadActual => currentIntensity;
+        public bool lluviaForzadaDebug;
+        public bool CieloNublado => isCloudy || lluviaForzadaDebug;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
@@ -118,9 +132,10 @@ namespace CuatroPatasVR.Comun
             CreateLightningLight();
             CreateProceduralAudio();
 
-            estado = EstadoClima.LluviaSuave;
+            estado = EstadoClima.Despejado;
             currentIntensity = 0f;
-            targetIntensity = LightRainIntensity;
+            targetIntensity = 0f;
+            weatherCheckTimer = UnityEngine.Random.Range(MinWeatherCheckSeconds, MaxWeatherCheckSeconds);
             lightningCooldown = UnityEngine.Random.Range(7f, 15f);
 
             ApplyParticleParameters(0f, 0f, -15f, 0f);
@@ -139,10 +154,11 @@ namespace CuatroPatasVR.Comun
                     startupNotified = true;
                     var hm = HouseManager.Instance;
                     if (hm != null && !hm.IsUIOpen)
-                        hm.Notify("Lluvia activa · Presiona L para cambiar el clima");
+                        hm.Notify("Clima dinámico · lluvia ocasional si se nubla");
                 }
             }
 
+            UpdateWeatherCycle(dt);
             HandleWeatherToggleInput();
 
             currentIntensity = Mathf.MoveTowards(currentIntensity, targetIntensity, dt * 0.45f);
@@ -176,11 +192,18 @@ namespace CuatroPatasVR.Comun
             if (kb == null || !kb.lKey.wasPressedThisFrame)
                 return;
 
+            if (!CieloNublado)
+            {
+                hm?.Notify("El cielo está despejado; no puede llover todavía.");
+                return;
+            }
+
             switch (estado)
             {
                 case EstadoClima.LluviaSuave:
                     estado = EstadoClima.Tormenta;
                     targetIntensity = StormIntensity;
+                    rainRemaining = Mathf.Max(rainRemaining, UnityEngine.Random.Range(MinRainDuration, MaxRainDuration));
                     lightningCooldown = UnityEngine.Random.Range(4f, 9f);
                     hm?.Notify("Clima: Tormenta con relámpagos (L)");
                     break;
@@ -188,15 +211,70 @@ namespace CuatroPatasVR.Comun
                 case EstadoClima.Tormenta:
                     estado = EstadoClima.Despejado;
                     targetIntensity = 0f;
+                    rainRemaining = 0f;
                     hm?.Notify("Clima: Despejado (L)");
                     break;
 
                 default:
-                    estado = EstadoClima.LluviaSuave;
-                    targetIntensity = LightRainIntensity;
+                    StartLightRain();
                     hm?.Notify("Clima: Lluvia suave (L)");
                     break;
             }
+        }
+
+        private void UpdateWeatherCycle(float dt)
+        {
+            if (lluviaForzadaDebug)
+            {
+                isCloudy = true;
+                estado = EstadoClima.LluviaSuave;
+                targetIntensity = LightRainIntensity;
+                return;
+            }
+
+            if (isCloudy)
+            {
+                cloudyRemaining -= dt;
+                if (estado != EstadoClima.Despejado)
+                {
+                    rainRemaining -= dt;
+                    if (rainRemaining <= 0f)
+                    {
+                        estado = EstadoClima.Despejado;
+                        targetIntensity = 0f;
+                    }
+                }
+
+                if (cloudyRemaining <= 0f)
+                {
+                    isCloudy = false;
+                    estado = EstadoClima.Despejado;
+                    targetIntensity = 0f;
+                    rainRemaining = 0f;
+                    weatherCheckTimer = UnityEngine.Random.Range(MinWeatherCheckSeconds, MaxWeatherCheckSeconds);
+                }
+                return;
+            }
+
+            weatherCheckTimer -= dt;
+            if (weatherCheckTimer > 0f)
+                return;
+
+            weatherCheckTimer = UnityEngine.Random.Range(MinWeatherCheckSeconds, MaxWeatherCheckSeconds);
+            if (UnityEngine.Random.value >= CloudyChance)
+                return;
+
+            isCloudy = true;
+            cloudyRemaining = UnityEngine.Random.Range(MinCloudyDuration, MaxCloudyDuration);
+            if (UnityEngine.Random.value < RainChanceWhenCloudy)
+                StartLightRain();
+        }
+
+        private void StartLightRain()
+        {
+            estado = EstadoClima.LluviaSuave;
+            targetIntensity = LightRainIntensity;
+            rainRemaining = UnityEngine.Random.Range(MinRainDuration, MaxRainDuration);
         }
 
         private Camera FindActiveCamera()
