@@ -12314,11 +12314,11 @@ RectTransform:
   - {fileID: 1546532739}
   m_Father: {fileID: 1468774890}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 100, y: 100}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 20, y: -20}
   m_SizeDelta: {x: 180, y: 180}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_Pivot: {x: 0, y: 1}
 --- !u!114 &177115924
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -111559,7 +111559,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 18, y: 12, z: 18}
+  m_Size: {x: 26, y: 12, z: 24.5}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &1448007109
 Transform:

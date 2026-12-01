@@ -47,8 +47,11 @@ public class MinimapPorZona : MonoBehaviour
         if (cam == null || minimapCanvas == null || zonaCasa == null) return;
 
         bool dentroDeCasa = zonaCasa.bounds.Contains(cam.transform.position);
-        if (minimapCanvas.activeSelf == dentroDeCasa)
-            minimapCanvas.SetActive(!dentroDeCasa);
+        GameManager gm = GameManager.Instance;
+        bool esGato = gm != null && gm.data != null && gm.data.role == PlayerRole.CatPlayer;
+        bool mostrarMinimapa = !esGato && !dentroDeCasa;
+        if (minimapCanvas.activeSelf != mostrarMinimapa)
+            minimapCanvas.SetActive(mostrarMinimapa);
 
         foreach (GameObject go in barrasCasa)
         {
