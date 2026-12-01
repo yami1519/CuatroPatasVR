@@ -48,6 +48,7 @@ namespace CuatroPatasVR.Comun
         private float roamTimer;
         private Vector3 roamDir;
         private bool wasPlayerActive;
+        private bool hitByCar;
 
         // Si la estatua lo asigna, el gato aparece ahí al transformarse (en vez de ir al spawn)
         public static Vector3? overrideSpawnPosition;
@@ -65,6 +66,18 @@ namespace CuatroPatasVR.Comun
         }
 
         public bool IsPlayerControlled => IsThisCatPlayer;
+        public bool IsHitByCar => hitByCar;
+
+        public void MarkHitByCar()
+        {
+            hitByCar = true;
+            if (catWander != null) catWander.enabled = false;
+            if (navAgent != null)
+            {
+                if (navAgent.enabled && navAgent.isOnNavMesh) navAgent.ResetPath();
+                navAgent.enabled = false;
+            }
+        }
 
         private void Awake()
         {
@@ -88,18 +101,31 @@ namespace CuatroPatasVR.Comun
 
         private void Update()
         {
+            var hm = HouseManager.Instance;
+            bool uiOpen = hm != null && hm.IsUIOpen;
+            var gm = GameManager.Get();
+            bool isGameOver = gm != null && gm.data != null && gm.data.IsGameOver;
+
+            if (hitByCar || isGameOver)
+            {
+                if (IsThisCatPlayer || wasPlayerActive)
+                {
+                    Cursor.lockState = CursorLockMode.None;
+                    Cursor.visible = true;
+                }
+                return;
+            }
+
             var kb = Keyboard.current;
-            if (kb != null && catIndex == 0)
+            if (kb != null && catIndex == 0 && !uiOpen)
             {
                 if (kb.digit1Key.wasPressedThisFrame)
                 {
-                    var gm = GameManager.Get();
                     if (gm != null) gm.SetRoleAndCat(PlayerRole.Caregiver, 0);
                 }
 
                 if (kb.digit2Key.wasPressedThisFrame)
                 {
-                    var gm = GameManager.Get();
                     if (gm != null) gm.SetRoleAndCat(PlayerRole.CatPlayer, 0);
                 }
             }
@@ -112,7 +138,16 @@ namespace CuatroPatasVR.Comun
 
             if (isPlayerNow)
             {
-                UpdatePlayerControl();
+                if (uiOpen)
+                {
+                    Cursor.lockState = CursorLockMode.None;
+                    Cursor.visible = true;
+                    MoveWithGravity(Vector3.zero);
+                }
+                else
+                {
+                    UpdatePlayerControl();
+                }
             }
             else if (roamWhenNotControlled)
             {
@@ -134,6 +169,7 @@ namespace CuatroPatasVR.Comun
 
         private void ApplyModeState(bool forceTeleport)
         {
+            bool wasControllingBefore = wasPlayerActive;
             wasPlayerActive = IsThisCatPlayer;
 
             if (wasPlayerActive)
@@ -179,6 +215,12 @@ namespace CuatroPatasVR.Comun
                 }
 
                 UpdateEyeCameraTransform();
+
+                if (HouseManager.Instance == null || !HouseManager.Instance.IsUIOpen)
+                {
+                    Cursor.lockState = CursorLockMode.Locked;
+                    Cursor.visible = false;
+                }
             }
             else
             {
@@ -205,8 +247,12 @@ namespace CuatroPatasVR.Comun
                 if (catWander != null && navAgent != null && navAgent.enabled)
                     catWander.enabled = true;
 
-                Cursor.lockState = CursorLockMode.None;
-                Cursor.visible = true;
+                if (wasControllingBefore && !catPlayerMode)
+                {
+                    bool uiOpen = HouseManager.Instance != null && HouseManager.Instance.IsUIOpen;
+                    Cursor.lockState = uiOpen ? CursorLockMode.None : CursorLockMode.Locked;
+                    Cursor.visible = uiOpen;
+                }
             }
         }
 
@@ -219,7 +265,9 @@ namespace CuatroPatasVR.Comun
                 : transform.position + transform.forward * 0.35f + Vector3.up * 0.28f;
 
             catEyeCamera.transform.position = targetPos;
-            catEyeCamera.transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+            catEyeCamera.transform.rotation = hitByCar
+                ? transform.rotation * Quaternion.Euler(pitch, 0f, 0f)
+                : Quaternion.Euler(pitch, yaw, 0f);
         }
 
         private void UpdatePlayerControl()
@@ -299,8 +347,11 @@ namespace CuatroPatasVR.Comun
 
         private void OnDisable()
         {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
+            if (wasPlayerActive)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
         }
     }
 }

@@ -1,7 +1,9 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 // Va en la CamaraMinimapa (siempre activa).
-// Oculta el minimapa cuando la cámara activa (humano o gato) está DENTRO de la zona de la casa.
+// Oculta el minimapa dentro de casa y oculta las barras de necesidades del gato al salir a la calle.
 public class MinimapPorZona : MonoBehaviour
 {
     [Tooltip("El canvas del minimapa que se oculta adentro de casa")]
@@ -9,12 +11,49 @@ public class MinimapPorZona : MonoBehaviour
     [Tooltip("Un Box Collider (puede ser trigger) que cubre toda la casa")]
     public Collider zonaCasa;
 
+    private readonly List<GameObject> barrasCasa = new List<GameObject>();
+
+    void Start()
+    {
+        Transform uiCasa = null;
+        var hm = HouseManager.Instance;
+        if (hm != null && hm.hungerFill != null && hm.hungerFill.transform.parent != null)
+            uiCasa = hm.hungerFill.transform.parent.parent;
+
+        if (uiCasa == null)
+        {
+            var go = GameObject.Find("UI_Casa");
+            if (go != null) uiCasa = go.transform;
+        }
+
+        if (uiCasa != null)
+        {
+            foreach (Transform child in uiCasa)
+            {
+                if (child == null) continue;
+                string n = child.name;
+                if (n.StartsWith("Barra_", StringComparison.OrdinalIgnoreCase) ||
+                    n.StartsWith("Etiqueta_", StringComparison.OrdinalIgnoreCase))
+                {
+                    barrasCasa.Add(child.gameObject);
+                }
+            }
+        }
+    }
+
     void Update()
     {
-        var cam = Camera.main;
+        var cam = MinimapSeguir.ObtenerCamaraActiva();
         if (cam == null || minimapCanvas == null || zonaCasa == null) return;
 
         bool dentroDeCasa = zonaCasa.bounds.Contains(cam.transform.position);
-        minimapCanvas.SetActive(!dentroDeCasa);
+        if (minimapCanvas.activeSelf == dentroDeCasa)
+            minimapCanvas.SetActive(!dentroDeCasa);
+
+        foreach (GameObject go in barrasCasa)
+        {
+            if (go != null && go.activeSelf != dentroDeCasa)
+                go.SetActive(dentroDeCasa);
+        }
     }
 }

@@ -10,7 +10,7 @@ public class MinimapFlecha : MonoBehaviour
 
     void Update()
     {
-        var cam = Camera.main;
+        var cam = MinimapSeguir.ObtenerCamaraActiva();
         if (cam == null || flecha == null) return;
 
         float yaw = cam.transform.eulerAngles.y;

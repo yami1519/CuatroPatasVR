@@ -31,7 +31,7 @@ namespace CuatroPatasVR.Comun
         {
             cc = GetComponent<CharacterController>();
 
-            if (cameraTransform == null)
+            if (cameraTransform == null || cameraTransform == transform)
             {
                 foreach (var cam in GetComponentsInChildren<Camera>(true))
                 {
@@ -73,6 +73,18 @@ namespace CuatroPatasVR.Comun
             var kb = Keyboard.current;
             var mouse = Mouse.current;
             if (kb == null || mouse == null) return;
+
+            var hm = HouseManager.Instance;
+            if (hm != null && hm.IsUIOpen)
+            {
+                if (Cursor.lockState != CursorLockMode.None || !Cursor.visible)
+                {
+                    Cursor.lockState = CursorLockMode.None;
+                    Cursor.visible = true;
+                }
+                ApplyGravityOnly();
+                return;
+            }
 
             // FIX: eliminado el bloqueo por rol de gato. WASD siempre activo.
 

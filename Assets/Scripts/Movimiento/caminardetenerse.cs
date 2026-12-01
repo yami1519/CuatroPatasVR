@@ -109,6 +109,18 @@ namespace CuatroPatasVR.Comun
                 return;
             }
 
+            var hm = HouseManager.Instance;
+            if (hm != null && hm.IsUIOpen)
+            {
+                if (Cursor.lockState != CursorLockMode.None || !Cursor.visible)
+                {
+                    Cursor.lockState = CursorLockMode.None;
+                    Cursor.visible = true;
+                }
+                SetAnimatorSpeed(0f);
+                return;
+            }
+
             if (kb.escapeKey.wasPressedThisFrame)
             {
                 Cursor.lockState = CursorLockMode.None;

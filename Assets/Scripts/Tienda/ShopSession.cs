@@ -131,6 +131,7 @@ namespace CuatroPatasVR.Shop
             if (Working)
             { Set(statusText, "Completa los pedidos antes de volver a casa."); return; }
             if (Application.CanStreamedLevelBeLoaded(homeScene)) SceneManager.LoadScene(homeScene);
+            else if (Application.CanStreamedLevelBeLoaded("PuebloVR")) SceneManager.LoadScene("PuebloVR");
             else Set(statusText, $"Agrega la escena {homeScene} al perfil de compilacion.");
         }
         private static void Set(TMP_Text target, string value) { if (target != null) target.text = value; }
