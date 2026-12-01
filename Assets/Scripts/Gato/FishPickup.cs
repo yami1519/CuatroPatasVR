@@ -1,6 +1,7 @@
 using System.Collections;
 using CuatroPatasVR.Comun;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 public class FishPickup : MonoBehaviour
 {
@@ -15,6 +16,10 @@ public class FishPickup : MonoBehaviour
     Vector3 startPosition;
     float floatPhase;
     bool consumed;
+
+    static AudioClip sharedPickupClip;
+    static Texture2D sharedSparkleTex;
+    static Material sharedSparkleMat;
 
     void Awake()
     {
@@ -56,6 +61,7 @@ public class FishPickup : MonoBehaviour
         if (HouseManager.Instance != null)
         {
             HouseManager.Instance.FeedCat(hungerAmount);
+            HouseManager.Instance.Notify($"+{Mathf.RoundToInt(hungerAmount)}% Hambre · ¡Pez delicioso!");
         }
         else
         {
@@ -64,8 +70,130 @@ public class FishPickup : MonoBehaviour
             gm.Save();
         }
 
+        SpawnPickupFeedback(transform.position);
+
         if (pickupTrigger != null) pickupTrigger.enabled = false;
         StartCoroutine(Consume());
+    }
+
+    static void SpawnPickupFeedback(Vector3 worldPos)
+    {
+        if (sharedPickupClip == null)
+            sharedPickupClip = GeneratePickupChime();
+        AudioSource.PlayClipAtPoint(sharedPickupClip, worldPos, 0.45f);
+
+        if (sharedSparkleTex == null)
+            sharedSparkleTex = GenerateSparkleTex();
+        if (sharedSparkleMat == null)
+            sharedSparkleMat = CreateSparkleMat(sharedSparkleTex);
+
+        var fxGo = new GameObject("DestellosPezRuntime");
+        fxGo.transform.position = worldPos + Vector3.up * 0.15f;
+
+        var ps = fxGo.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+        var main = ps.main;
+        main.duration = 0.6f;
+        main.loop = false;
+        main.playOnAwake = false;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = 24;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.65f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(1.0f, 2.2f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.16f);
+        main.startColor = new ParticleSystem.MinMaxGradient(
+            new Color(1f, 0.88f, 0.35f, 0.95f),
+            new Color(0.45f, 0.95f, 1f, 0.95f));
+        main.gravityModifier = 0.35f;
+
+        var shape = ps.shape;
+        shape.enabled = true;
+        shape.shapeType = ParticleSystemShapeType.Sphere;
+        shape.radius = 0.25f;
+
+        var em = ps.emission;
+        em.enabled = false;
+
+        var rend = ps.GetComponent<ParticleSystemRenderer>();
+        rend.renderMode = ParticleSystemRenderMode.Billboard;
+        rend.sharedMaterial = sharedSparkleMat;
+        rend.shadowCastingMode = ShadowCastingMode.Off;
+        rend.receiveShadows = false;
+
+        ps.Emit(18);
+        Destroy(fxGo, 0.8f);
+    }
+
+    static AudioClip GeneratePickupChime()
+    {
+        const int sampleRate = 44100;
+        const int length = (int)(sampleRate * 0.28f);
+        float[] data = new float[length];
+
+        for (int i = 0; i < length; i++)
+        {
+            float t = (float)i / sampleRate;
+            float freq = t < 0.12f ? 659.25f : 880f;
+            float localT = t < 0.12f ? t : (t - 0.12f);
+            float env = Mathf.Exp(-14f * localT) * Mathf.Clamp01(localT / 0.01f);
+            float wave = Mathf.Sin(2f * Mathf.PI * freq * t) * 0.7f +
+                         Mathf.Sin(2f * Mathf.PI * freq * 2f * t) * 0.2f;
+            data[i] = Mathf.Clamp(wave * env * 0.45f, -0.8f, 0.8f);
+        }
+
+        var clip = AudioClip.Create("Audio_PezPickupRuntime", length, 1, sampleRate, false);
+        clip.SetData(data, 0);
+        return clip;
+    }
+
+    static Texture2D GenerateSparkleTex()
+    {
+        const int size = 32;
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            name = "Tex_PezSparkleRuntime",
+            wrapMode = TextureWrapMode.Clamp,
+            filterMode = FilterMode.Bilinear
+        };
+
+        var pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
+        {
+            float ny = (y + 0.5f) / size * 2f - 1f;
+            for (int x = 0; x < size; x++)
+            {
+                float nx = (x + 0.5f) / size * 2f - 1f;
+                float r = Mathf.Clamp01(Mathf.Sqrt(nx * nx + ny * ny));
+                float a = Mathf.Pow(1f - r, 2.2f);
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+            }
+        }
+
+        tex.SetPixels32(pixels);
+        tex.Apply(false, true);
+        return tex;
+    }
+
+    static Material CreateSparkleMat(Texture2D tex)
+    {
+        Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+        if (shader == null) shader = Shader.Find("Particles/Standard Unlit");
+        if (shader == null) shader = Shader.Find("Sprites/Default");
+
+        var mat = new Material(shader) { name = "Mat_PezSparkleRuntime", mainTexture = tex };
+        if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", tex);
+        if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", Color.white);
+        if (mat.HasProperty("_Color")) mat.SetColor("_Color", Color.white);
+        if (mat.HasProperty("_Surface")) mat.SetFloat("_Surface", 1f);
+        if (mat.HasProperty("_Blend")) mat.SetFloat("_Blend", 0f);
+        if (mat.HasProperty("_SrcBlend")) mat.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+        if (mat.HasProperty("_DstBlend")) mat.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+        if (mat.HasProperty("_ZWrite")) mat.SetInt("_ZWrite", 0);
+        mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        mat.SetOverrideTag("RenderType", "Transparent");
+        mat.renderQueue = (int)RenderQueue.Transparent;
+        return mat;
     }
 
     IEnumerator Consume()

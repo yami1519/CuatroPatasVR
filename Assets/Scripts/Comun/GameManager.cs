@@ -37,8 +37,9 @@ public class GameData
     public bool catIsSick = false;
     public int sickDays = 0;
     public int bestDistance = 0;
+    [NonSerialized] public bool catHitByCar;
 
-    public bool IsGameOver => sickDays >= 3;
+    public bool IsGameOver => sickDays >= 3 || catHitByCar;
     public bool CanRun => !IsGameOver && hour < 22f;
 
     public bool TryBeginRun()

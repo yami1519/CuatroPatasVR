@@ -1,7 +1,16 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class CicloDiaNoche : MonoBehaviour
 {
+    private struct FarolMaterialSlot
+    {
+        public MeshRenderer renderer;
+        public int slotIndex;
+        public Material originalMaterial;
+    }
+
     [Header("Sol (Directional Light)")]
     public Light sol;
     [Tooltip("Segundos que dura un día completo (ej. 60 = 1 minuto)")]
@@ -19,7 +28,10 @@ public class CicloDiaNoche : MonoBehaviour
 
     private Light[] lucesFaroles;
     private Material instanciaVidrioFarol;
+    private readonly List<FarolMaterialSlot> farolGlassSlots = new List<FarolMaterialSlot>();
     private bool esDeNocheActual;
+
+    public bool EsDeNoche => esDeNocheActual;
 
     void Start()
     {
@@ -29,22 +41,35 @@ public class CicloDiaNoche : MonoBehaviour
         if (cieloMaterial == null)
             cieloMaterial = RenderSettings.skybox;
 
-        // Toma una copia segura del material Glass del primer farol que encuentre
-        GameObject farol = GameObject.Find("quaternius_cc0-streetlight-1394");
-        if (farol != null)
+        // Usa una única instancia en tiempo de ejecución para el vidrio de todos los faroles sin ensuciar el .mat del proyecto
+        foreach (MeshRenderer mr in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
         {
-            MeshRenderer mr = farol.GetComponent<MeshRenderer>();
-            if (mr != null)
+            if (mr == null || mr.name.IndexOf("streetlight", StringComparison.OrdinalIgnoreCase) < 0)
+                continue;
+
+            Material[] mats = mr.sharedMaterials;
+            bool changed = false;
+            for (int i = 0; i < mats.Length; i++)
             {
-                foreach (Material mat in mr.sharedMaterials)
+                Material mat = mats[i];
+                if (mat != null && mat.name.IndexOf("glass", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
-                    if (mat != null && mat.name.ToLower().Contains("glass"))
+                    if (instanciaVidrioFarol == null)
+                        instanciaVidrioFarol = new Material(mat) { name = mat.name + "_Runtime" };
+
+                    farolGlassSlots.Add(new FarolMaterialSlot
                     {
-                        instanciaVidrioFarol = mat;
-                        break;
-                    }
+                        renderer = mr,
+                        slotIndex = i,
+                        originalMaterial = mat
+                    });
+                    mats[i] = instanciaVidrioFarol;
+                    changed = true;
                 }
             }
+
+            if (changed)
+                mr.sharedMaterials = mats;
         }
 
         // Busca todas las luces etiquetadas como "LuzFarol"
@@ -56,6 +81,29 @@ public class CicloDiaNoche : MonoBehaviour
         }
 
         ActualizarEstadoNoche(true);
+    }
+
+    void OnDestroy()
+    {
+        foreach (FarolMaterialSlot slot in farolGlassSlots)
+        {
+            if (slot.renderer == null || slot.originalMaterial == null)
+                continue;
+
+            Material[] mats = slot.renderer.sharedMaterials;
+            if (slot.slotIndex >= 0 && slot.slotIndex < mats.Length)
+            {
+                mats[slot.slotIndex] = slot.originalMaterial;
+                slot.renderer.sharedMaterials = mats;
+            }
+        }
+        farolGlassSlots.Clear();
+
+        if (instanciaVidrioFarol != null)
+        {
+            Destroy(instanciaVidrioFarol);
+            instanciaVidrioFarol = null;
+        }
     }
 
     void Update()

@@ -1,8 +1,11 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
 using TMPro;
+using CuatroPatasVR.Comun;
 
 // Controla el Modo Casa: barras del gato, interacciones, tienda, dormir (fin del día),
 // accidentes por falta de prevención y game over.
@@ -52,6 +55,7 @@ public class HouseManager : MonoBehaviour
     public string menuSceneName = "Menu";
 
     public bool IsUIOpen => D.IsGameOver ||
+        MenuPausaYGuia.EstaPausado ||
         (shopPanel && shopPanel.activeSelf) ||
         (summaryPanel && summaryPanel.activeSelf) ||
         (gameOverPanel && gameOverPanel.activeSelf);
@@ -61,6 +65,7 @@ public class HouseManager : MonoBehaviour
     readonly Queue<string> messages = new Queue<string>();
     float messageTimer;
     float petCooldown;
+    bool carAccidentTriggered;
 
     void Awake() => Instance = this;
     void OnDestroy() { if (Instance == this) Instance = null; }
@@ -114,6 +119,17 @@ public class HouseManager : MonoBehaviour
         var kb = Keyboard.current;
         if (kb != null && kb.escapeKey.wasPressedThisFrame && shopPanel && shopPanel.activeSelf) CloseShop();
 
+        if (gameOverPanel != null && gameOverPanel.activeSelf)
+        {
+            if (Cursor.lockState != CursorLockMode.None || !Cursor.visible)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+            if (kb != null && kb.rKey.wasPressedThisFrame)
+                Restart();
+        }
+
         UpdateUI();
     }
 
@@ -142,12 +158,14 @@ public class HouseManager : MonoBehaviour
                 if (D.foodStock <= 0) { Say("¡No queda comida! Cómprala en la tienda (computadora)."); break; }
                 D.foodStock--;
                 D.hunger = Mathf.Min(100f, D.hunger + 45f);
+                FeedbackGatoYMisiones.RegistrarCuidadoGato();
                 Say("Le serviste comida. ¡Ñam!");
                 FX("comer");
                 break;
 
             case InteractionType.DarAgua:
                 D.thirst = 100f;
+                FeedbackGatoYMisiones.RegistrarCuidadoGato();
                 Say("Agua fresca servida.");
                 FX("agua");
                 break;
@@ -165,6 +183,11 @@ public class HouseManager : MonoBehaviour
                 if (petCooldown > 0f) { Say("Tu gato quiere un respiro."); break; }
                 petCooldown = 5f;
                 D.mood = Mathf.Min(100f, D.mood + 20f);
+                FeedbackGatoYMisiones.RegistrarAcariciaGato();
+                it.ActivarInteraccion();
+                var wander = it.GetComponent<CatWander>();
+                if (wander != null && Camera.main != null)
+                    wander.Pause(3f, Camera.main.transform.position);
                 Say(D.catIsSick ? "Tu gato ronronea débil... necesita veterinario." : "Purrr... ¡le encanta!");
                 FX("mimo");
                 break;
@@ -216,6 +239,7 @@ public class HouseManager : MonoBehaviour
     {
         if (IsUIOpen) return;
         D.mood = Mathf.Min(100f, D.mood + 12f * dt);
+        FeedbackGatoYMisiones.RegistrarAcariciaGato();
         purrTimer -= dt;
         if (purrTimer <= 0f)
         {
@@ -301,6 +325,8 @@ public class HouseManager : MonoBehaviour
             return;
         }
 
+        if (HouseFX.Instance == null)
+            D.hour = 7f;
         D.day++;
         GameManager.Get().Save();
 
@@ -332,13 +358,77 @@ public class HouseManager : MonoBehaviour
         if (gameOverPanel) gameOverPanel.SetActive(true);
     }
 
+    public void GameOverPorAtropello(Transform catTransform = null)
+    {
+        if (carAccidentTriggered || D.IsGameOver) return;
+
+        carAccidentTriggered = true;
+        D.catHitByCar = true;
+        SetPrompt("");
+        if (shopPanel) shopPanel.SetActive(false);
+        if (summaryPanel) summaryPanel.SetActive(false);
+        if (messagePanel) messagePanel.SetActive(false);
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        StartCoroutine(AtropelloGameOverRoutine(catTransform));
+    }
+
+    IEnumerator AtropelloGameOverRoutine(Transform catTransform)
+    {
+        if (catTransform != null)
+        {
+            var wander = catTransform.GetComponent<CatWander>();
+            if (wander != null) wander.enabled = false;
+            var agent = catTransform.GetComponent<NavMeshAgent>();
+            if (agent != null)
+            {
+                if (agent.enabled && agent.isOnNavMesh) agent.ResetPath();
+                agent.enabled = false;
+            }
+
+            Quaternion startRot = catTransform.rotation;
+            Quaternion fallenRot = startRot * Quaternion.Euler(0f, 0f, 90f);
+            float fallDuration = 0.35f;
+            float elapsed = 0f;
+            while (elapsed < fallDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / fallDuration);
+                if (catTransform != null)
+                    catTransform.rotation = Quaternion.Slerp(startRot, fallenRot, t);
+                yield return null;
+            }
+            if (catTransform != null)
+                catTransform.rotation = fallenRot;
+        }
+
+        yield return new WaitForSecondsRealtime(0.45f);
+
+        if (gameOverText)
+            gameOverText.text =
+                "<b>¡Tu gato fue atropellado!</b>\n\n" +
+                $"Un carro chocó a tu gato en la calle (Día {D.day}).\n" +
+                "Ten cuidado al cruzar la pista y protege a tu gato de los peligros de la calle.\n\n" +
+                "<size=80%>Presiona [R] o pulsa Reiniciar para volver a intentarlo.</size>";
+
+        if (gameOverPanel) gameOverPanel.SetActive(true);
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+
     public void Restart()
     {
         GameManager.Get().ResetGame();
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
-    public void GoMenu() => SceneManager.LoadScene(menuSceneName);
+    public void GoMenu()
+    {
+        D.catHitByCar = false;
+        SceneManager.LoadScene(menuSceneName);
+    }
 
     // ---------------- Tienda ----------------
     public void OpenShop()
