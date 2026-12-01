@@ -69647,6 +69647,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CuatroPatasVR.Comun.CatModeController
   catIndex: 2
   playerSpawnPoint: {fileID: 1016699193}
+  homeFallbackOffset: {x: 0, y: 0, z: 0}
   roamWhenNotControlled: 1
   eyeAnchor: {fileID: 1010630700}
   catEyeCamera: {fileID: 1010630702}
@@ -69726,6 +69727,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1470a3e38b803462781ca703839afece, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CatWander
+  persistenceId: cat_2
   points: []
   surface: {fileID: 0}
   speed: 1.5
@@ -78866,7 +78868,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1016699193
 Transform:
   m_ObjectHideFlags: 0
@@ -90942,6 +90944,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CuatroPatasVR.Comun.CatModeController
   catIndex: 0
   playerSpawnPoint: {fileID: 1016699193}
+  homeFallbackOffset: {x: 0, y: 0, z: 0}
   roamWhenNotControlled: 1
   eyeAnchor: {fileID: 723719040}
   catEyeCamera: {fileID: 723719042}
@@ -91021,6 +91024,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1470a3e38b803462781ca703839afece, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CatWander
+  persistenceId: cat_0
   points: []
   surface: {fileID: 0}
   speed: 1.5
@@ -96251,6 +96255,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1470a3e38b803462781ca703839afece, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CatWander
+  persistenceId: cat_npc_michi_2
   points: []
   surface: {fileID: 0}
   speed: 0.7
@@ -140242,6 +140247,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1470a3e38b803462781ca703839afece, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CatWander
+  persistenceId: cat_npc_cat2
   points: []
   surface: {fileID: 0}
   speed: 0.7
@@ -168178,6 +168184,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1470a3e38b803462781ca703839afece, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CatWander
+  persistenceId: cat_npc_michi
   points: []
   surface: {fileID: 661990857}
   speed: 0.7
@@ -173337,6 +173344,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CuatroPatasVR.Comun.CatModeController
   catIndex: 1
   playerSpawnPoint: {fileID: 1016699193}
+  homeFallbackOffset: {x: 0, y: 0, z: 0}
   roamWhenNotControlled: 1
   eyeAnchor: {fileID: 267087978}
   catEyeCamera: {fileID: 267087980}
@@ -173416,6 +173424,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1470a3e38b803462781ca703839afece, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CatWander
+  persistenceId: cat_1
   points: []
   surface: {fileID: 0}
   speed: 1.5
