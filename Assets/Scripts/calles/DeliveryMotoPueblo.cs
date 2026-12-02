@@ -19,6 +19,7 @@ namespace CuatroPatasVR.Comun
         {
             public string nombre;
             public Vector3 position;
+            public Vector3 approachPosition;
         }
 
         private const int PayPerDelivery = 25;
@@ -156,14 +157,17 @@ namespace CuatroPatasVR.Comun
 
                 string label = FallbackRoadNames[roadNameIdx % FallbackRoadNames.Length];
                 roadNameIdx++;
-                stops.Add(new DeliveryStop { nombre = label, position = candidate });
+                stops.Add(new DeliveryStop { nombre = label, position = candidate, approachPosition = candidate });
             }
 
             if (stops.Count < 2)
             {
-                stops.Add(new DeliveryStop { nombre = "Avenida Norte", position = new Vector3(0f, 0.08f, -16f) });
-                stops.Add(new DeliveryStop { nombre = "Plaza Este", position = new Vector3(40f, 0.08f, -16f) });
-                stops.Add(new DeliveryStop { nombre = "Esquina Oeste", position = new Vector3(-26f, 0.08f, -16f) });
+                Vector3 avenida = new Vector3(0f, 0.08f, -16f);
+                Vector3 plaza = new Vector3(40f, 0.08f, -16f);
+                Vector3 esquina = new Vector3(-26f, 0.08f, -16f);
+                stops.Add(new DeliveryStop { nombre = "Avenida Norte", position = avenida, approachPosition = avenida });
+                stops.Add(new DeliveryStop { nombre = "Plaza Este", position = plaza, approachPosition = plaza });
+                stops.Add(new DeliveryStop { nombre = "Esquina Oeste", position = esquina, approachPosition = esquina });
             }
         }
 
@@ -185,7 +189,7 @@ namespace CuatroPatasVR.Comun
                 buildingPos = b.center;
             }
 
-            Vector3 stopPos = buildingPos;
+            Vector3 approachPos = buildingPos;
             RoadWaypoint nearest = null;
             float bestDist = float.MaxValue;
             foreach (RoadWaypoint wp in waypoints)
@@ -205,15 +209,21 @@ namespace CuatroPatasVR.Comun
                 dir.y = 0f;
                 float move = Mathf.Min(dir.magnitude * 0.72f, 9f);
                 if (dir.sqrMagnitude > 0.01f)
-                    stopPos = buildingPos + dir.normalized * move;
+                    approachPos = buildingPos + dir.normalized * move;
             }
             else
             {
-                stopPos += building.transform.forward * 6f;
+                approachPos += building.transform.forward * 6f;
             }
 
-            stopPos.y = 0.08f;
-            stops.Add(new DeliveryStop { nombre = displayName, position = stopPos });
+            buildingPos.y = 0.08f;
+            approachPos.y = 0.08f;
+            stops.Add(new DeliveryStop
+            {
+                nombre = displayName,
+                position = buildingPos,
+                approachPosition = approachPos
+            });
         }
 
         private void CreateWorldVisuals()
@@ -435,10 +445,10 @@ namespace CuatroPatasVR.Comun
             AnimateBeacon(stop.position);
 
             Vector3 playerPos = GetPlayerPosition();
-            int distMeters = Mathf.RoundToInt(FlatDistance(playerPos, stop.position));
+            int distMeters = Mathf.RoundToInt(FlatDistance(playerPos, stop.approachPosition));
             UpdateBannerText(distMeters, waiting: false);
 
-            UpdateArrow(stop.position);
+            UpdateArrow(stop.approachPosition);
 
             if (!uiOpen && !isCat && distMeters <= CompleteRadius)
                 CompleteCurrentDelivery(stop);
@@ -484,7 +494,7 @@ namespace CuatroPatasVR.Comun
         {
             if (celebrationPs != null)
             {
-                celebrationPs.transform.position = stop.position + Vector3.up * 1.1f;
+                celebrationPs.transform.position = stop.approachPosition + Vector3.up * 1.1f;
                 celebrationPs.Emit(24);
             }
 
