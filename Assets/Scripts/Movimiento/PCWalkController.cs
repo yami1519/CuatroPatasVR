@@ -16,8 +16,8 @@ namespace CuatroPatasVR.Comun
         [Header("Vista (Ratón)")]
         [SerializeField] private Transform cameraTransform;
         [SerializeField] private float lookSensitivity = 0.15f;
-        [SerializeField] private float minPitch = -80f;
-        [SerializeField] private float maxPitch = 80f;
+        [SerializeField] private float minPitch = -85f;
+        [SerializeField] private float maxPitch = 85f;
 
         [Header("Interacción con clic")]
         [SerializeField] private float interactDistance = 6f;

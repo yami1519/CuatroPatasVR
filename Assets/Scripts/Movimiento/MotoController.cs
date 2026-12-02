@@ -51,11 +51,11 @@ public sealed class MotoController : MonoBehaviour
 
     [Header("Conducción en primera persona (Opción B)")]
     [SerializeField] private bool firstPersonRiding = true;
-    [SerializeField] private float rideCameraHeight = 0.85f;
+    [SerializeField] private float rideCameraHeight = 0.62f;
     [SerializeField] private float rideCameraForward = 0.1f;
     [SerializeField] private float rideLookSensitivity = 0.12f;
-    [SerializeField] private float rideMinPitch = -60f;
-    [SerializeField] private float rideMaxPitch = 60f;
+    [SerializeField] private float rideMinPitch = -85f;
+    [SerializeField] private float rideMaxPitch = 85f;
 
     private Rigidbody body;
     private Image crosshair;
@@ -270,6 +270,7 @@ public sealed class MotoController : MonoBehaviour
                 }
             }
 
+            ridePitch = Mathf.Clamp(ridePitch, rideMinPitch, rideMaxPitch);
             Transform camT = firstPersonCamera.transform;
             camT.localPosition = new Vector3(0f, rideCameraHeight, rideCameraForward);
             camT.localRotation = Quaternion.Euler(ridePitch, rideYaw, 0f);

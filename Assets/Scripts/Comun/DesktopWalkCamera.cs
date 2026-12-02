@@ -45,7 +45,7 @@ namespace CuatroPatasVR.Comun
             {
                 var delta = mouse.delta.ReadValue();
                 yaw += delta.x * lookSensitivity;
-                pitch = Mathf.Clamp(pitch - delta.y * lookSensitivity, -80f, 80f);
+                pitch = Mathf.Clamp(pitch - delta.y * lookSensitivity, -85f, 85f);
                 transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
 
                 if (mouse.leftButton.wasPressedThisFrame) TryPressButton();

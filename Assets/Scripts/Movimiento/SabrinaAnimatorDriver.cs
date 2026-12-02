@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -29,7 +30,10 @@ namespace CuatroPatasVR.Comun
         private PCWalkController pcWalk;
         private MotoController moto;
         private Camera playerCam;
-        private Renderer headRenderer;
+        private readonly List<Renderer> bodyRenderers = new List<Renderer>();
+        private readonly List<bool> bodyRendererInitialStates = new List<bool>();
+        private bool bodyVisibilityInitialized;
+        private bool bodyVisible;
 
         private float baseLocalYaw;
         private Vector3 firstPersonCamLocalPos = new Vector3(0f, 1.6f, 0f);
@@ -119,9 +123,11 @@ namespace CuatroPatasVR.Comun
 
             moto = FindAnyObjectByType<MotoController>();
 
-            Transform headTf = transform.Find("Soldier_Head");
-            if (headTf != null)
-                headRenderer = headTf.GetComponentInChildren<Renderer>(true);
+            foreach (Renderer renderer in GetComponentsInChildren<Renderer>(true))
+            {
+                bodyRenderers.Add(renderer);
+                bodyRendererInitialStates.Add(renderer.enabled);
+            }
         }
 
         private static Camera FindPlayerCamera(Transform root)
@@ -167,9 +173,8 @@ namespace CuatroPatasVR.Comun
             // Mantener a Sabrina erguida conservando su orientación local inicial
             transform.localRotation = Quaternion.Euler(0f, baseLocalYaw, 0f);
 
-            // Ocultar cabeza en 1ª persona para no tapar la vista; mostrarla en 3ª persona o modo gato
-            if (headRenderer != null && !riding)
-                headRenderer.enabled = xrActive || isCat || thirdPersonView;
+            if (!riding)
+                SetBodyVisible(xrActive || isCat || thirdPersonView);
 
             float dt = Time.deltaTime;
             float instantSpeed = 0f;
@@ -270,9 +275,29 @@ namespace CuatroPatasVR.Comun
             return false;
         }
 
+        private void SetBodyVisible(bool visible)
+        {
+            if (bodyVisibilityInitialized && bodyVisible == visible)
+                return;
+
+            for (int i = 0; i < bodyRenderers.Count; i++)
+            {
+                if (bodyRenderers[i] != null)
+                    bodyRenderers[i].enabled = visible && bodyRendererInitialStates[i];
+            }
+
+            bodyVisible = visible;
+            bodyVisibilityInitialized = true;
+        }
+
         private void OnDisable()
         {
-            if (headRenderer != null) headRenderer.enabled = true;
+            for (int i = 0; i < bodyRenderers.Count; i++)
+            {
+                if (bodyRenderers[i] != null)
+                    bodyRenderers[i].enabled = bodyRendererInitialStates[i];
+            }
+            bodyVisibilityInitialized = false;
             if (thirdPersonView && playerCam != null && parentRoot != null && playerCam.transform.parent == parentRoot)
                 playerCam.transform.localPosition = firstPersonCamLocalPos;
             thirdPersonView = false;

@@ -15,8 +15,8 @@ namespace CuatroPatasVR.Comun
 
         [Header("Cámara (Ratón)")]
         [SerializeField] private float lookSensitivity = 0.15f;
-        [SerializeField] private float minPitch = -60f;
-        [SerializeField] private float maxPitch = 60f;
+        [SerializeField] private float minPitch = -85f;
+        [SerializeField] private float maxPitch = 85f;
         [SerializeField] private bool lockCursorOnStart = true;
 
         [Header("Movimiento")]
