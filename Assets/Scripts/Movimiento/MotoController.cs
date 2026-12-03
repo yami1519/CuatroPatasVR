@@ -237,11 +237,12 @@ public sealed class MotoController : MonoBehaviour
             if (keyboard.vKey.wasPressedThisFrame)
                 SwitchCameraMode(!firstPersonRiding);
 
-            throttleInput = (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed) ? 1f : 0f;
-            brakeInput = (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed) ? 1f : 0f;
+            // CORREGIDO: sin flechas (una flecha atascada hacía girar la moto sola)
+            throttleInput = keyboard.wKey.isPressed ? 1f : 0f;
+            brakeInput = keyboard.sKey.isPressed ? 1f : 0f;
             handbrakeInput = keyboard.spaceKey.isPressed;
-            steeringInput = ((keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) ? 1f : 0f) -
-                            ((keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) ? 1f : 0f);
+            steeringInput = (keyboard.dKey.isPressed ? 1f : 0f) -
+                            (keyboard.aKey.isPressed ? 1f : 0f);
         }
         else
         {

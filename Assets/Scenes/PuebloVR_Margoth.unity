@@ -16956,6 +16956,14 @@ PrefabInstance:
       propertyPath: m_RenderingLayerMask
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: -8811933594052710167, guid: 3ac8c0364dc9d49f48481e28e660ea06, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: fa3e68a1757e2413882a083f979798c3, type: 2}
+    - target: {fileID: -8811933594052710167, guid: 3ac8c0364dc9d49f48481e28e660ea06, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 725722ed264734c12b3d453fd1cef5ae, type: 2}
     - target: {fileID: -8110474754922079170, guid: 3ac8c0364dc9d49f48481e28e660ea06, type: 3}
       propertyPath: m_Name
       value: computerScreen
@@ -16974,15 +16982,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3164643712604209268, guid: 3ac8c0364dc9d49f48481e28e660ea06, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2.892688
+      value: -3.188
       objectReference: {fileID: 0}
     - target: {fileID: 3164643712604209268, guid: 3ac8c0364dc9d49f48481e28e660ea06, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.77
+      value: 0.926
       objectReference: {fileID: 0}
     - target: {fileID: 3164643712604209268, guid: 3ac8c0364dc9d49f48481e28e660ea06, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 7.1959963
+      value: 7.441
       objectReference: {fileID: 0}
     - target: {fileID: 3164643712604209268, guid: 3ac8c0364dc9d49f48481e28e660ea06, type: 3}
       propertyPath: m_LocalRotation.w
@@ -41093,9 +41101,9 @@ MonoBehaviour:
   sol: {fileID: 536445722}
   duracionDiaSegundos: 30
   cieloMaterial: {fileID: 2100000, guid: 2dc0477166eb2402cb30b3c0787ef461, type: 2}
-  colorCieloDia: {r: 1, g: 1, b: 1, a: 1}
-  colorCieloNoche: {r: 0.05, g: 0.08, b: 0.2, a: 1}
-  intensidadAmbienteDia: 1
+  colorCieloDia: {r: 0.8156863, g: 0.8, b: 0.7647059, a: 1}
+  colorCieloNoche: {r: 0.52156866, g: 0.52156866, b: 0.52156866, a: 1}
+  intensidadAmbienteDia: 1.237
   intensidadAmbienteNoche: 0.15
   colorEmisionNoche: {r: 2.5, g: 2, b: 0.875, a: 2.5}
 --- !u!4 &537057707 stripped
@@ -68163,6 +68171,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CuatroPatasVR.Comun.CatModeController
   catIndex: 2
   playerSpawnPoint: {fileID: 1016699193}
+  homeFallbackOffset: {x: 0, y: 0, z: 0}
   roamWhenNotControlled: 0
   eyeAnchor: {fileID: 1010630700}
   catEyeCamera: {fileID: 1010630702}
@@ -89613,6 +89622,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CuatroPatasVR.Comun.CatModeController
   catIndex: 0
   playerSpawnPoint: {fileID: 1016699193}
+  homeFallbackOffset: {x: 0, y: 0, z: 0}
   roamWhenNotControlled: 0
   eyeAnchor: {fileID: 723719040}
   catEyeCamera: {fileID: 723719042}
@@ -94566,11 +94576,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1470a3e38b803462781ca703839afece, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CatWander
+  persistenceId: 
   points: []
   surface: {fileID: 0}
   speed: 0.7
   waitMin: 3
   waitMax: 7
+  sleepIntervalMin: 35
+  sleepIntervalMax: 75
+  sleepDurationMin: 8
+  sleepDurationMax: 18
+  hungerToEat: 70
+  foodAmount: 25
 --- !u!195 &1245841380
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -135661,6 +135678,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Gaming Set And Desk
       objectReference: {fileID: 0}
+    - target: {fileID: 5608111258399318554, guid: d39907400f3ac994da219e14e76689b9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -159834,11 +159855,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1470a3e38b803462781ca703839afece, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CatWander
+  persistenceId: 
   points: []
   surface: {fileID: 661990857}
   speed: 0.7
   waitMin: 3
   waitMax: 7
+  sleepIntervalMin: 35
+  sleepIntervalMax: 75
+  sleepDurationMin: 8
+  sleepDurationMax: 18
+  hungerToEat: 70
+  foodAmount: 25
 --- !u!195 &2071819628
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -164975,6 +165003,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CuatroPatasVR.Comun.CatModeController
   catIndex: 1
   playerSpawnPoint: {fileID: 1016699193}
+  homeFallbackOffset: {x: 0, y: 0, z: 0}
   roamWhenNotControlled: 0
   eyeAnchor: {fileID: 267087978}
   catEyeCamera: {fileID: 267087980}
