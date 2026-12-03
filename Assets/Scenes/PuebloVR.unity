@@ -52187,7 +52187,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.16666667
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 0}
+  m_NavMeshData: {fileID: 23800000, guid: 2268f5bd1db9149928c03146f48e15f1, type: 2}
   m_BuildHeightMesh: 0
 --- !u!4 &661990858
 Transform:
@@ -65218,7 +65218,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8897093224900880590, guid: 72b0a50285174459e9d0cb1daf59bac8, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 1.6
+      value: -2.85
       objectReference: {fileID: 0}
     - target: {fileID: 8897093224900880590, guid: 72b0a50285174459e9d0cb1daf59bac8, type: 3}
       propertyPath: m_LocalPosition.y
@@ -65337,7 +65337,7 @@ MonoBehaviour:
   - {fileID: 118964848}
   - {fileID: 326434614}
   - {fileID: 0}
-  surface: {fileID: 0}
+  surface: {fileID: 661990857}
   speed: 0.7
   waitMin: 3
   waitMax: 7
@@ -76448,7 +76448,7 @@ MonoBehaviour:
   - {fileID: 118964848}
   - {fileID: 326434614}
   - {fileID: 0}
-  surface: {fileID: 0}
+  surface: {fileID: 661990857}
   speed: 0.7
   waitMin: 3
   waitMax: 7
@@ -98445,7 +98445,7 @@ MonoBehaviour:
   - {fileID: 118964848}
   - {fileID: 326434614}
   - {fileID: 0}
-  surface: {fileID: 0}
+  surface: {fileID: 661990857}
   speed: 0.7
   waitMin: 3
   waitMax: 7
@@ -124382,7 +124382,7 @@ MonoBehaviour:
   - {fileID: 118964848}
   - {fileID: 326434614}
   - {fileID: 0}
-  surface: {fileID: 0}
+  surface: {fileID: 661990857}
   speed: 0.7
   waitMin: 3
   waitMax: 7
@@ -139971,7 +139971,7 @@ MonoBehaviour:
   - {fileID: 118964848}
   - {fileID: 326434614}
   - {fileID: 0}
-  surface: {fileID: 0}
+  surface: {fileID: 661990857}
   speed: 0.7
   waitMin: 3
   waitMax: 7
@@ -177621,7 +177621,7 @@ MonoBehaviour:
   - {fileID: 118964848}
   - {fileID: 326434614}
   - {fileID: 0}
-  surface: {fileID: 0}
+  surface: {fileID: 661990857}
   speed: 0.7
   waitMin: 3
   waitMax: 7
