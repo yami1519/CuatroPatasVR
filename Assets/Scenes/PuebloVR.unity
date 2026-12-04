@@ -77105,7 +77105,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6885472564598963897, guid: eb5cd5568bad84bbc9d0608e30414a23, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 6.414299
+      value: 5.703
       objectReference: {fileID: 0}
     - target: {fileID: 6885472564598963897, guid: eb5cd5568bad84bbc9d0608e30414a23, type: 3}
       propertyPath: m_LocalRotation.w
@@ -77138,6 +77138,10 @@ PrefabInstance:
     - target: {fileID: 7355184994183338864, guid: eb5cd5568bad84bbc9d0608e30414a23, type: 3}
       propertyPath: m_Name
       value: chairDesk
+      objectReference: {fileID: 0}
+    - target: {fileID: 7355184994183338864, guid: eb5cd5568bad84bbc9d0608e30414a23, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
